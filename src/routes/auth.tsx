@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/evolution/BrandMark";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase, setRememberMe, isVerifiedRecoverySession } from "@/integrations/supabase/client";
@@ -554,8 +555,8 @@ export function AuthPanel({ embedded = false, initialMode = "signin" }: { embedd
         }
       >
         <div className="text-center">
-          <div className="hud-label text-primary hud-glow text-lg">EVOLUTION OS</div>
-          <div className="hud-label text-[10px] text-muted-foreground mt-1">
+          <BrandMark compact className="mx-auto" />
+          <div className="hud-label text-[10px] text-muted-foreground mt-2">
             {mode === "signin" ? "Access your operating system" : "Create your account"}
           </div>
         </div>
