@@ -1,4 +1,4 @@
-import authLogo from "@/assets/evolution-os-logo-cleaned.jpeg.asset.json";
+import authLogo from "@/assets/evolution-os-logo-clean.png.asset.json";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase, setRememberMe, isVerifiedRecoverySession } from "@/integrations/supabase/client";
