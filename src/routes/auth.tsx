@@ -555,8 +555,8 @@ export function AuthPanel({ embedded = false, initialMode = "signin" }: { embedd
         }
       >
         <div className="flex flex-col items-center gap-2 text-center">
-          <div className="h-[68px] w-[380px] max-w-full overflow-hidden">
-            <BrandMark className="ml-[-6px] w-[calc(100%+52px)] max-w-none lg:w-[calc(100%+52px)]" />
+          <div className="h-[68px] w-[380px] max-w-full overflow-hidden [clip-path:inset(0_3px_0_0)]">
+            <BrandMark className="ml-[-6px] w-[calc(100%+52px)] max-w-none [clip-path:inset(0_8px_12%_0)] lg:w-[calc(100%+52px)]" />
           </div>
           <div className="hud-label text-[10px] text-muted-foreground">
             {mode === "signin" ? "Access your operating system" : "Create your account"}
