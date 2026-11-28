@@ -554,9 +554,9 @@ export function AuthPanel({ embedded = false, initialMode = "signin" }: { embedd
           embedded ? "w-full flex flex-col gap-5" : "hud-card p-5 sm:p-6 w-full max-w-md flex flex-col gap-5"
         }
       >
-        <div className="text-center">
-          <BrandMark compact className="mx-auto" />
-          <div className="hud-label text-[10px] text-muted-foreground mt-2">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <BrandMark className="mx-auto w-[380px] max-w-full" />
+          <div className="hud-label text-[10px] text-muted-foreground">
             {mode === "signin" ? "Access your operating system" : "Create your account"}
           </div>
         </div>
