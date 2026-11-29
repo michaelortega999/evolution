@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { createSignUp } from "@/lib/auth-actions";
+import { resolveAuthLogoUrl } from "@/lib/auth-logo";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -27,6 +28,10 @@ function AuthPage() {
 }
 
 export function AuthPanel({ embedded = false, initialMode = "signin" }: { embedded?: boolean; initialMode?: "signin" | "signup" }) {
+  const [logoUrl, setLogoUrl] = useState(authLogo.url);
+  useEffect(() => {
+    setLogoUrl(resolveAuthLogoUrl(authLogo.url, window.location.hostname));
+  }, []);
   const navigate = useNavigate();
   const accessReturn = useRef(embedded);
   const accessDestination = () =>
@@ -556,7 +561,7 @@ export function AuthPanel({ embedded = false, initialMode = "signin" }: { embedd
       >
         <div className="flex flex-col items-center gap-2 text-center">
           <img
-            src={authLogo.url}
+            src={logoUrl}
             alt="Evolution OS — Higher standards. Brighter days."
             draggable={false}
             className="mx-auto block h-auto w-full max-w-[340px] object-contain mix-blend-screen"
