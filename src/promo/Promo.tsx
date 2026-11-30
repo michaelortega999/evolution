@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import React from "react";
+import { AUTH_LOGO_URL as PROMO_HEADER_LOGO_URL } from "@/lib/auth-logo";
 import { promoSalesCopy, promoFooterGroups } from "./site-footer";
 import { claudePromoAssets as ASSETS } from "./content";
 // Original owner-supplied Extremis artwork; embedded unchanged for a durable preview asset.
@@ -567,23 +568,17 @@ const EvolutionPage = (() => {
                         color: resolveAssets("oklch(0.965 0.006 220)"),
                         flexShrink: resolveAssets("0"),
                       },
-                      children: [
-                        jsx("img", {
-                          src: asset("assets/bonsai-logo.png"),
-                          alt: "Evolution OS bonsai logo",
-                          style: {
-                            width: resolveAssets("68px"),
-                            height: resolveAssets("62px"),
-                            objectFit: resolveAssets("contain"),
-                          },
-                        }),
-                        jsxs("span", {
-                          children: [
-                            "EVOLUTION",
-                            jsx("span", { style: { color: resolveAssets("oklch(0.72 0.018 225)") }, children: " OS" }),
-                          ],
-                        }),
-                      ],
+                      children: jsx("img", {
+                        src: PROMO_HEADER_LOGO_URL,
+                        alt: "Evolution OS — Higher standards. Brighter days.",
+                        style: {
+                          display: "block",
+                          width: "clamp(190px, 22vw, 300px)",
+                          height: "auto",
+                          mixBlendMode: "screen",
+                          clipPath: "inset(0 0 0 3%)",
+                        },
+                      }),
                     }),
                     jsx("nav", {
                       className: "lp-nav",
