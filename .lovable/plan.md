@@ -1,42 +1,43 @@
-# Evo conversational input — inspection findings and safe plan
+# Vision Terminal — minimal safe implementation
 
-Baseline preserved: `6c25b1c` (AI Workflow + Settings preview). This plan changes no files until approved.
+## Blocker to flag first
+The Vision Terminal spec/reference is not in this chat or in the uploaded files (no file named vision/terminal). The plan below covers what your message describes: board items, images, timelines, milestones, reflections, links to goals/calendar/focus areas. Exact layout, card list and wording wait on the reference. If it adds features beyond these, the plan gets extended, not rewritten.
 
-## Findings (read-only)
+## What exists today (checked)
+- Desktop pages are files in src/routes (calendar, goals, focus, wealth, …); the sidebar lists them in src/components/evolution/Sidebar.tsx.
+- Phones show public/evolution-mobile/index.html in a frame; it switches screens with `state.route` ("home", "nav-tasks", "sys-01", …) and has its own bottom nav.
+- Goals (`goals: Goal[]` with id) and calendar (`calendar: CalendarEvent[]` with id) live in the account's `user_data` record and sync with record-by-record merge, compare-and-swap and retries.
+- Focus areas are the six `GoalCategory` values (Wealth, Fitness, Trading, Business, Nutrition, Hobby). No storage buckets exist.
 
-1. **No model backend is connected to Evo today.** `EvoAssistantPage` (`src/routes/__root.tsx`) answers with keyword/regex rules (`add task:`, `routine … on/off`, `goal`, `focus`, `plan`, `trade`). It makes no network or model call, and no AI SDK package is installed.
-2. **Config variable names:** `LOVABLE_API_KEY` exists as a server secret (presence checked only, value not read). It is not used anywhere in app code. Other server variables are for the backend (`SUPABASE_*`) and banking (`PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV`, `PLAID_REDIRECT_URI`, `FINANCE_ENCRYPTION_KEY`). No `OPENAI_API_KEY`.
-3. **What Evo can do now:** add a task, build an on/off routine schedule, and give canned guidance replies for goals, focus, plans and trades. Chat history is saved in `EvolutionData.assistantMessages` (`{id, role, text, createdAt}`).
-4. **Saved data that belongs to the owner:** `EvolutionData` (tasks, notes/journal, `assets: {id,name,value,category,date?}`, `transactions: {id,date,description,amount,type,category}`) syncs per account through the cloud with record merges, compare-and-swap writes and owner archiving. Bank data stays separate in `bank_*` tables and is read-only. Evo must never write to it.
-5. **Cost:** normal model calls would run through Lovable AI using the existing key. You don't need a new service or a new secret, but **each call uses workspace credits**. That is the cost being activated.
+## Persistence decision
+- Text data goes in the existing `user_data` record as a new `vision` section (items, timelines, milestones, reflections, each with a stable id). No new table. Why: it inherits the existing per-account isolation, offline edits, cross-device merge and conflict handling for free; a separate table would need its own sync and conflict code. The volume is small text.
+- Links store ids only: `goalIds`, `calendarEventIds`, `focusArea` (a GoalCategory). Deleted targets show as "link removed", never as copies.
+- Images go in a new private bucket `vision-images`, path `<user id>/<item id>/<random>.<ext>`, images only, ~5 MB limit. Storage policies let a signed-in user read, upload and delete only under their own folder. The app shows them through short-lived signed links. The record stores only the path, never a public URL.
+- Signed out (guest copy): text works on the device; image upload is disabled with a "sign in to add images" note.
+- New accounts start with an empty `vision` section: blank state, no sample data, no invented stats. Counts are computed from real records only.
+- Time values ("days left", "today", streaks) come from the local clock using the existing localISO day keys, never toISOString.
 
-## Gaps for the Wealth-first goal
+## Desktop
+- New route src/routes/vision.tsx at /vision inside the existing shell/HUD and card styles; add a Vision entry to the sidebar and desktop bottom nav.
+- Sections: Board (image/text cards with a focus area), Timeline with milestones (date, done), Reflections (dated notes), linked goals/events shown read-only with links to /goals and /calendar.
 
-- Assets have only `value` and `date`, with no history of past values. Replacing a balance today overwrites it.
-- No Undo for actions taken through Evo, and no "last updated" per card.
-- The Home Wealth card and the Wealth page read the same `assets` and `transactions`, so a single write path updates both.
+## Phone (without breaking the bridge)
+- Add a real "vision" screen to the phone design driven by `state.route = "vision"`, reachable from the phone menu/bottom nav (no modal), styled with existing phone tokens.
+- Sync: `vision` becomes a shared domain in src/lib/mobile-bridge.ts using the same three-way merge against the per-owner base already used for tasks/events (full sync before the frame loads, owner checks, alias map for id collisions). It is excluded from phoneStore so it is not stored twice.
+- Images on phone: the frame never holds a sign-in session. It asks the parent app via the existing origin-checked messages for signed links and sends picked files to the parent to upload; the parent checks the owner before acting.
+- Goals/calendar for links are read from the data the bridge already syncs.
 
-## Proposed implementation (after approval)
+## Files expected to change
+- src/lib/evolution-data.ts — `vision` type, default `[]`s, load/merge by id.
+- src/lib/vision.ts (new) — pure helpers: countdowns from local date, milestone progress, link resolution.
+- src/lib/vision-images.ts (new) — upload, signed link, delete.
+- src/routes/vision.tsx (new); src/components/evolution/vision/* (new cards).
+- src/components/evolution/Sidebar.tsx, MobileBottomNav.tsx — nav entry.
+- src/lib/mobile-bridge.ts, src/components/evolution/MobileApp.tsx — vision domain + image messages.
+- public/evolution-mobile/index.html — vision screen and nav entry.
+- Tests: src/test or src/lib/*.test.ts for merge of vision records, bridge round-trip, local-date countdowns, blank state.
+- Migration: storage.objects policies for `vision-images`; bucket created with the storage tool.
+- AGENTS.md — record the vision persistence and image rules.
 
-Phase A — deterministic, labeled honestly (no credits):
-- Add optional `valueHistory: {value, at, source:"manual"|"evo", actionId}[]` and `updatedAt` to `Asset`. This adds fields only and never rewrites old records. The merge treats history as an append-only set keyed by id.
-- Add an Evo action log `evoActions: {id, kind, before, after, at, undone?}` so Undo can reverse exactly one action: restore the previous value, or remove the appended expense by id.
-- Balance update: replace `value` on the matched manual asset, append to its history, and leave other fields untouched. Expense: append one `Transaction` and never change any asset balance, so nothing is counted twice.
-- Clarification: if the amount, the account or the expense-vs-balance choice is unclear, Evo asks instead of guessing. A confirm card appears before anything is saved.
-- Show "Last updated" on the Home Wealth card and the Wealth rows. Add an Undo button in chat and a toast.
-- Reply text says "Understood with built-in rules", not AI.
-
-Phase B — real AI (requires approval below):
-- A server function using `requireSupabaseAuth` calls Lovable AI (`openai/gpt-6-astra`, Responses API, streaming). It uses strict structured output that returns *proposed* actions only: `update_balance`, `add_expense`, `add_task`, `add_note`, `clarify`.
-- The server never writes data. The browser checks the proposal and runs it through the same Phase A confirm, save and Undo path.
-- Errors: 402/403/429 show the real message and are never retried immediately.
-- Global chat stays in AI Workflow, with history kept in `assistantMessages`. Then extend to Tasks and Notes.
-
-## Tests
-- Balance replace keeps history and leaves untouched fields alone. Expense append does not change balances. Undo works for each kind. Two devices merging history keeps both entries. A missing account leads to clarify.
-
-## Approvals needed before live AI
-1. Spending workspace credits on Evo model calls, and whether to set a monthly cap.
-2. Sending your typed messages, plus the names of your manual Wealth accounts, to the model. Bank balances and transactions would not be sent.
-3. Model choice: the default `openai/gpt-6-astra`, or another.
-4. Whether Phase A ships first, ahead of the AI.
+## Not touched
+Bank data, auth, theme palette rules, existing goals/calendar records.
