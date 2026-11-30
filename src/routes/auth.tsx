@@ -559,7 +559,7 @@ export function AuthPanel({ embedded = false, initialMode = "signin" }: { embedd
             src={AUTH_LOGO_URL}
             alt="Evolution OS — Higher standards. Brighter days."
             draggable={false}
-            className="mx-auto block h-auto w-full max-w-[340px] object-contain mix-blend-screen"
+            className="mx-auto block h-auto w-full max-w-[340px] object-contain mix-blend-screen [clip-path:inset(0_0_0_3%)]"
           />
           <div className="hud-label text-[10px] text-muted-foreground">
             {mode === "signin" ? "Access your operating system" : "Create your account"}
