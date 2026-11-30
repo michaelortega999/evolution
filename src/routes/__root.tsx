@@ -1152,7 +1152,8 @@ function RootComponent() {
     pathname !== "/business" &&
     pathname !== "/hobby" &&
     pathname !== "/calendar" &&
-    pathname !== "/goals"
+    pathname !== "/goals" &&
+    pathname !== "/vision"
   ) return <MobileApp />;
   return (
     <>

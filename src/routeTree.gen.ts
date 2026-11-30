@@ -23,6 +23,7 @@ import { Route as NotesRouteImport } from './routes/notes'
 import { Route as NutritionRouteImport } from './routes/nutrition'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as VisionRouteImport } from './routes/vision'
 import { Route as WealthRouteImport } from './routes/wealth'
 
 const IndexRoute = IndexRouteImport.update({
@@ -95,6 +96,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VisionRoute = VisionRouteImport.update({
+  id: '/vision',
+  path: '/vision',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WealthRoute = WealthRouteImport.update({
   id: '/wealth',
   path: '/wealth',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/nutrition': typeof NutritionRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
+  '/vision': typeof VisionRoute
   '/wealth': typeof WealthRoute
 }
 export interface FileRoutesByTo {
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/nutrition': typeof NutritionRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
+  '/vision': typeof VisionRoute
   '/wealth': typeof WealthRoute
 }
 export interface FileRoutesById {
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/nutrition': typeof NutritionRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
+  '/vision': typeof VisionRoute
   '/wealth': typeof WealthRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/reports'
     | '/settings'
+    | '/vision'
     | '/wealth'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/reports'
     | '/settings'
+    | '/vision'
     | '/wealth'
   id:
     | '__root__'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/reports'
     | '/settings'
+    | '/vision'
     | '/wealth'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   NutritionRoute: typeof NutritionRoute
   ReportsRoute: typeof ReportsRoute
   SettingsRoute: typeof SettingsRoute
+  VisionRoute: typeof VisionRoute
   WealthRoute: typeof WealthRoute
 }
 
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vision': {
+      id: '/vision'
+      path: '/vision'
+      fullPath: '/vision'
+      preLoaderRoute: typeof VisionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wealth': {
       id: '/wealth'
       path: '/wealth'
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   NutritionRoute: NutritionRoute,
   ReportsRoute: ReportsRoute,
   SettingsRoute: SettingsRoute,
+  VisionRoute: VisionRoute,
   WealthRoute: WealthRoute,
 }
 export const routeTree = rootRouteImport

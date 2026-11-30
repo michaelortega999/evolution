@@ -43,6 +43,43 @@ export interface Goal {
   completed: boolean;
 }
 
+// ---------- Vision (personal board, timelines, milestones, reflections) ----------
+export interface VisionBoardItem {
+  id: string;
+  title: string;
+  note?: string;
+  focusArea?: GoalCategory;
+  /** Private storage path "<user id>/<item id>/<file>" — never a public URL. */
+  imagePath?: string;
+  goalIds?: string[];
+  calendarEventIds?: string[];
+  createdAt: string;
+}
+export interface VisionTimeline {
+  id: string;
+  title: string;
+  focusArea?: GoalCategory;
+  startDate: string; // local YYYY-MM-DD
+  targetDate: string; // local YYYY-MM-DD
+  goalIds?: string[];
+  createdAt: string;
+}
+export interface VisionMilestone {
+  id: string;
+  timelineId: string;
+  title: string;
+  date: string; // local YYYY-MM-DD
+  done: boolean;
+  calendarEventId?: string;
+}
+export interface VisionReflection {
+  id: string;
+  date: string; // local YYYY-MM-DD
+  text: string;
+  focusArea?: GoalCategory;
+  boardItemId?: string;
+}
+
 export type ReminderOffset = 0 | 15 | 30 | 60 | 1440;
 
 export interface CalendarEvent {
@@ -518,6 +555,10 @@ export interface EvolutionData {
   events: { date: string; text: string }[];
   goals: Goal[];
   calendar: CalendarEvent[];
+  visionBoard: VisionBoardItem[];
+  visionTimelines: VisionTimeline[];
+  visionMilestones: VisionMilestone[];
+  visionReflections: VisionReflection[];
   settings: Settings;
   focusSessions: FocusSession[];
   focusSettings: FocusSettings;
@@ -653,6 +694,10 @@ export const defaultData: EvolutionData = {
   events: [],
   goals: [],
   calendar: [],
+  visionBoard: [],
+  visionTimelines: [],
+  visionMilestones: [],
+  visionReflections: [],
   settings: {
     cardStyle: "jarvis",
     applyCardStyleGlobally: true,
@@ -817,6 +862,10 @@ function hydrate(parsed: StoredShape): EvolutionData {
     events: parsed.events ?? [],
     goals: parsed.goals ?? [],
     calendar: parsed.calendar ?? [],
+    visionBoard: Array.isArray(parsed.visionBoard) ? parsed.visionBoard : [],
+    visionTimelines: Array.isArray(parsed.visionTimelines) ? parsed.visionTimelines : [],
+    visionMilestones: Array.isArray(parsed.visionMilestones) ? parsed.visionMilestones : [],
+    visionReflections: Array.isArray(parsed.visionReflections) ? parsed.visionReflections : [],
     settings: { ...defaultData.settings, ...(parsed.settings ?? {}) },
     focusSessions: parsed.focusSessions ?? [],
     focusSettings: { ...defaultFocusSettings, ...(parsed.focusSettings ?? {}) },

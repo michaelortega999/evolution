@@ -15,6 +15,13 @@
       "when": 1791039979963,
       "tag": "0001_bank_privileges_and_matching",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796073773157,
+      "tag": "0002_vision_images_policies",
+      "breakpoints": true
     }
   ]
 }

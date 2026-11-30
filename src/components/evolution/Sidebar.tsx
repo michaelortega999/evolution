@@ -14,6 +14,7 @@ import {
   Star,
   Calendar,
   Target,
+  Eye,
   BarChart3,
   Settings,
   Zap, Bot,
@@ -42,6 +43,7 @@ export const mainNav = [
 export const secondaryNav = [
   { icon: Calendar, label: "Calendar", to: "/calendar" as const },
   { icon: Target, label: "Goals", to: "/goals" as const },
+  { icon: Eye, label: "Vision", to: "/vision" as const },
   { icon: FileText, label: "Journal", to: "/journal" as const },
   { icon: BarChart3, label: "Reports", to: "/reports" as const },
   { icon: Settings, label: "Settings", to: "/settings" as const },
