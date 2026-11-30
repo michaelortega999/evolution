@@ -100,7 +100,7 @@ export function AutoText({ value, onSave, label, placeholder, multiline, classNa
 export function SaveStatus() {
   const cloud = useCloudStatus();
   const pending = usePendingCount();
-  // After a field commits, keep "Saving…" until the cloud status reacts (or a short grace passes).
+  // After a field commits, keep "Saving…" until the cloud reports a fresh outcome (synced, error, …).
   const [settling, setSettling] = useState(false);
   const prevPending = useRef(pending);
   useEffect(() => {
@@ -109,11 +109,11 @@ export function SaveStatus() {
   }, [pending]);
   useEffect(() => {
     if (!settling) return;
-    if (cloud !== "synced") { setSettling(false); return; }
-    const id = setTimeout(() => setSettling(false), 1500);
-    return () => clearTimeout(id);
-  }, [settling, cloud]);
-  const s = pending > 0 || (settling && cloud === "synced") ? "saving" : cloud;
+    const onStatus = (e: Event) => { if ((e as CustomEvent).detail !== "saving") setSettling(false); };
+    window.addEventListener("evolution:cloud-status", onStatus);
+    return () => window.removeEventListener("evolution:cloud-status", onStatus);
+  }, [settling]);
+  const s = (pending > 0 || settling) && cloud !== "error" ? "saving" : cloud;
   const text = s === "saving" ? "Saving…" : s === "synced" ? "Saved to your account" : s === "error" ? "Couldn't reach your account · saved on this device, will retry" : s === "loading" ? "Loading…" : "Saved on this device";
   return <span role="status" className={`text-[11px] ${s === "error" ? "text-destructive" : "text-muted-foreground"}`}>{text}</span>;
 }
