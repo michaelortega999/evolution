@@ -65,6 +65,20 @@ export function FocusSelect({ value, onChange, label }: { value?: VisionFocus; o
   );
 }
 
+/** Vision-only registry of AutoText fields with an edit still waiting to save. */
+const pendingFields = new Set<symbol>();
+const pendingListeners = new Set<() => void>();
+function setPending(id: symbol, on: boolean) {
+  const had = pendingFields.has(id);
+  if (on) pendingFields.add(id); else pendingFields.delete(id);
+  if (had !== on) pendingListeners.forEach((l) => l());
+}
+function usePendingCount() {
+  const [n, setN] = useState(pendingFields.size);
+  useEffect(() => { const l = () => setN(pendingFields.size); pendingListeners.add(l); l(); return () => { pendingListeners.delete(l); }; }, []);
+  return n;
+}
+
 /** Text field with local state that saves after a short pause and on blur. */
 export function AutoText({ value, onSave, label, placeholder, multiline, className = "" }: {
   value?: string; onSave: (v: string) => void; label: string; placeholder?: string; multiline?: boolean; className?: string;
@@ -72,10 +86,11 @@ export function AutoText({ value, onSave, label, placeholder, multiline, classNa
   const [v, setV] = useState(value ?? "");
   const last = useRef(value ?? "");
   const t = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pid = useRef(Symbol("autotext"));
   useEffect(() => { if ((value ?? "") !== last.current) { last.current = value ?? ""; setV(value ?? ""); } }, [value]);
-  const commit = (next: string) => { if (t.current) clearTimeout(t.current); if (next !== last.current) { last.current = next; onSave(next); } };
-  const change = (next: string) => { setV(next); if (t.current) clearTimeout(t.current); t.current = setTimeout(() => commit(next), 600); };
-  useEffect(() => () => { if (t.current) clearTimeout(t.current); }, []);
+  const commit = (next: string) => { if (t.current) clearTimeout(t.current); t.current = null; setPending(pid.current, false); if (next !== last.current) { last.current = next; onSave(next); } };
+  const change = (next: string) => { setV(next); if (t.current) clearTimeout(t.current); setPending(pid.current, true); t.current = setTimeout(() => commit(next), 600); };
+  useEffect(() => { const id = pid.current; return () => { if (t.current) clearTimeout(t.current); setPending(id, false); }; }, []);
   const common = { "aria-label": label, placeholder, value: v, onBlur: () => commit(v) };
   return multiline
     ? <Textarea {...common} className={`min-h-16 text-sm ${className}`} onChange={(e) => change(e.target.value)} />
@@ -83,7 +98,22 @@ export function AutoText({ value, onSave, label, placeholder, multiline, classNa
 }
 
 export function SaveStatus() {
-  const s = useCloudStatus();
+  const cloud = useCloudStatus();
+  const pending = usePendingCount();
+  // After a field commits, keep "Saving…" until the cloud status reacts (or a short grace passes).
+  const [settling, setSettling] = useState(false);
+  const prevPending = useRef(pending);
+  useEffect(() => {
+    if (prevPending.current > 0 && pending === 0) setSettling(true);
+    prevPending.current = pending;
+  }, [pending]);
+  useEffect(() => {
+    if (!settling) return;
+    if (cloud !== "synced") { setSettling(false); return; }
+    const id = setTimeout(() => setSettling(false), 1500);
+    return () => clearTimeout(id);
+  }, [settling, cloud]);
+  const s = pending > 0 || (settling && cloud === "synced") ? "saving" : cloud;
   const text = s === "saving" ? "Saving…" : s === "synced" ? "Saved to your account" : s === "error" ? "Couldn't reach your account · saved on this device, will retry" : s === "loading" ? "Loading…" : "Saved on this device";
   return <span role="status" className={`text-[11px] ${s === "error" ? "text-destructive" : "text-muted-foreground"}`}>{text}</span>;
 }
