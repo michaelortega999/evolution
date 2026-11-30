@@ -88,3 +88,74 @@ export function visionSummary(d: {
 export function isOwnImagePath(path: string | undefined, userId: string | null | undefined): boolean {
   return !!path && !!userId && path.startsWith(`${userId}/`) && !path.includes("..");
 }
+
+// ---------- Time Engine (local calendar boundaries) ----------
+export type VisionPeriod = "week" | "month" | "quarter" | "year";
+
+/** [start, end) of the local week (Mon), month, quarter or year containing `now`. */
+export function periodBounds(period: VisionPeriod, now: Date = new Date()): { start: Date; end: Date } {
+  const y = now.getFullYear(), m = now.getMonth();
+  if (period === "week") {
+    const start = new Date(y, m, now.getDate() - ((now.getDay() + 6) % 7));
+    return { start, end: new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7) };
+  }
+  if (period === "month") return { start: new Date(y, m, 1), end: new Date(y, m + 1, 1) };
+  if (period === "quarter") { const q = Math.floor(m / 3) * 3; return { start: new Date(y, q, 1), end: new Date(y, q + 3, 1) }; }
+  return { start: new Date(y, 0, 1), end: new Date(y + 1, 0, 1) };
+}
+
+/** Time elapsed in the period (not goal progress) and whole local days remaining after today. */
+export function periodStats(period: VisionPeriod, now: Date = new Date()) {
+  const { start, end } = periodBounds(period, now);
+  const elapsed = Math.min(1, Math.max(0, (now.getTime() - start.getTime()) / (end.getTime() - start.getTime())));
+  const lastDay = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1);
+  const daysRemaining = Math.max(0, daysUntil(localISO(lastDay), now) ?? 0);
+  return { start, end, elapsed, daysRemaining };
+}
+
+/** Real completion of milestones dated inside the period; null when none exist (never invented). */
+export function periodCompletion(milestones: VisionMilestone[], period: VisionPeriod, now: Date = new Date()) {
+  const { start, end } = periodBounds(period, now);
+  const a = localISO(start), z = localISO(new Date(end.getTime() - 1));
+  const inP = milestones.filter((m) => m.date >= a && m.date <= z);
+  const done = inP.filter((m) => m.done).length;
+  return { done, total: inP.length, ratio: inP.length ? done / inP.length : null };
+}
+
+/** Upcoming open milestones, soonest first. */
+export function upcomingMilestones(milestones: VisionMilestone[], now: Date = new Date(), limit = 3): VisionMilestone[] {
+  const today = localISO(now);
+  return milestones.filter((m) => !m.done && m.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, limit);
+}
+
+// ---------- Board ordering ----------
+export function sortBoard<T extends { order?: number; createdAt?: string }>(items: T[]): T[] {
+  return items
+    .map((x, i) => ({ x, i }))
+    .sort((a, b) => (a.x.order ?? a.i) - (b.x.order ?? b.i) || a.i - b.i)
+    .map(({ x }) => x);
+}
+/** Move one item to a new index; every item gets an explicit, dense order. */
+export function moveBoardItem<T extends { id: string; order?: number; createdAt?: string }>(items: T[], id: string, toIndex: number): T[] {
+  const list = sortBoard(items);
+  const from = list.findIndex((x) => x.id === id);
+  if (from < 0) return items;
+  const to = Math.max(0, Math.min(list.length - 1, toIndex));
+  const [it] = list.splice(from, 1);
+  list.splice(to, 0, it);
+  return list.map((x, i) => ({ ...x, order: i }));
+}
+
+// ---------- Annual timeline ----------
+export const monthId = (year: number, month: number) => `vm-${year}-${String(month).padStart(2, "0")}`;
+export function monthsOfYear<T extends { year: number; month: number }>(records: T[], year: number) {
+  const by = new Map(records.filter((r) => r.year === year).map((r) => [r.month, r]));
+  return Array.from({ length: 12 }, (_, i) => ({ month: i + 1, record: by.get(i + 1) ?? null }));
+}
+/** Patch a month record, creating it with a stable id on first edit. */
+export function upsertMonth<T extends { id: string; year: number; month: number }>(records: T[], year: number, month: number, patch: Partial<T>): T[] {
+  const id = monthId(year, month);
+  const cur = records.find((r) => r.id === id);
+  if (cur) return records.map((r) => (r.id === id ? { ...r, ...patch } : r));
+  return [...records, { id, year, month, ...patch } as T];
+}

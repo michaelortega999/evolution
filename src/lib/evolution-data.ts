@@ -43,41 +43,84 @@ export interface Goal {
   completed: boolean;
 }
 
-// ---------- Vision (personal board, timelines, milestones, reflections) ----------
+// ---------- Vision (personal board, time engine, annual timeline, outcomes, milestones, loop) ----------
+export type VisionFocus =
+  | "Fitness" | "Nutrition" | "Wealth" | "Investing" | "Business" | "Travel" | "Journal" | "Personal Goals"
+  | "Trading" | "Hobby";
+export type VisionTileSize = "small" | "medium" | "large";
 export interface VisionBoardItem {
   id: string;
   title: string;
   note?: string;
-  focusArea?: GoalCategory;
-  /** Private storage path "<user id>/<item id>/<file>" — never a public URL. */
+  focusArea?: VisionFocus;
+  targetDate?: string; // local YYYY-MM-DD
+  /** Private storage path "<user id>/<item id>/<file>" — never a URL. */
   imagePath?: string;
   goalIds?: string[];
+  taskIds?: string[];
   calendarEventIds?: string[];
+  size?: VisionTileSize;
+  order?: number;
   createdAt: string;
 }
 export interface VisionTimeline {
   id: string;
   title: string;
-  focusArea?: GoalCategory;
-  startDate: string; // local YYYY-MM-DD
-  targetDate: string; // local YYYY-MM-DD
+  focusArea?: VisionFocus;
+  startDate: string;
+  targetDate: string;
   goalIds?: string[];
   createdAt: string;
 }
 export interface VisionMilestone {
   id: string;
-  timelineId: string;
+  timelineId?: string;
   title: string;
   date: string; // local YYYY-MM-DD
   done: boolean;
+  focusArea?: VisionFocus;
+  goalId?: string;
+  taskId?: string;
   calendarEventId?: string;
 }
 export interface VisionReflection {
   id: string;
-  date: string; // local YYYY-MM-DD
+  date: string;
   text: string;
-  focusArea?: GoalCategory;
+  focusArea?: VisionFocus;
   boardItemId?: string;
+}
+export interface VisionMonth {
+  id: string; // "vm-<year>-<MM>"
+  year: number;
+  month: number; // 1–12
+  objective?: string;
+  imagePath?: string;
+  milestoneIds?: string[];
+  focusArea?: VisionFocus;
+  done?: boolean;
+  reflection?: string;
+}
+export type VisionOutcomeKind = "desired" | "expected" | "adverse";
+export interface VisionOutcome {
+  id: string;
+  kind: VisionOutcomeKind;
+  title?: string;
+  actions?: string;
+  obstacles?: string;
+  consequences?: string;
+  preventive?: string;
+}
+export type VisionLoopStep = "plan" | "execute" | "review" | "improve";
+export interface VisionLoopEntry {
+  id: string;
+  step: VisionLoopStep;
+  action?: string;
+  intention?: string; // when / where / how
+  worked?: string;
+  setback?: string;
+  lesson?: string;
+  nextImprovement?: string;
 }
 
 export type ReminderOffset = 0 | 15 | 30 | 60 | 1440;
@@ -559,6 +602,9 @@ export interface EvolutionData {
   visionTimelines: VisionTimeline[];
   visionMilestones: VisionMilestone[];
   visionReflections: VisionReflection[];
+  visionMonths: VisionMonth[];
+  visionOutcomes: VisionOutcome[];
+  visionLoop: VisionLoopEntry[];
   settings: Settings;
   focusSessions: FocusSession[];
   focusSettings: FocusSettings;
@@ -698,6 +744,9 @@ export const defaultData: EvolutionData = {
   visionTimelines: [],
   visionMilestones: [],
   visionReflections: [],
+  visionMonths: [],
+  visionOutcomes: [],
+  visionLoop: [],
   settings: {
     cardStyle: "jarvis",
     applyCardStyleGlobally: true,
@@ -866,6 +915,9 @@ function hydrate(parsed: StoredShape): EvolutionData {
     visionTimelines: Array.isArray(parsed.visionTimelines) ? parsed.visionTimelines : [],
     visionMilestones: Array.isArray(parsed.visionMilestones) ? parsed.visionMilestones : [],
     visionReflections: Array.isArray(parsed.visionReflections) ? parsed.visionReflections : [],
+    visionMonths: Array.isArray(parsed.visionMonths) ? parsed.visionMonths : [],
+    visionOutcomes: Array.isArray(parsed.visionOutcomes) ? parsed.visionOutcomes : [],
+    visionLoop: Array.isArray(parsed.visionLoop) ? parsed.visionLoop : [],
     settings: { ...defaultData.settings, ...(parsed.settings ?? {}) },
     focusSessions: parsed.focusSessions ?? [],
     focusSettings: { ...defaultFocusSettings, ...(parsed.focusSettings ?? {}) },
