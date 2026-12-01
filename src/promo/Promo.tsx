@@ -860,6 +860,7 @@ const EvolutionPage = (() => {
                                 children: [
                                   jsxs("a", {
                                     href: resolveAssets("/?section=account"),
+                                    target: "_top",
                                     style: {
                                       display: resolveAssets("inline-flex"),
                                       alignItems: resolveAssets("center"),
@@ -2599,23 +2600,6 @@ const EvolutionPage = (() => {
                               children: promoSalesCopy.section7,
                             }),
                             jsxs("a", {
-                              href: resolveAssets("/evolution-promo/index.html?page=evolution"),
-                              style: {
-                                display: resolveAssets("inline-flex"),
-                                alignItems: resolveAssets("center"),
-                                gap: resolveAssets("8px"),
-                                minHeight: resolveAssets("44px"),
-                                marginTop: resolveAssets("8px"),
-                                fontSize: resolveAssets("13px"),
-                                color: resolveAssets("oklch(0.82 0.14 205)"),
-                              },
-                              className: "ported-hover-31",
-                              children: [
-                                "Pricing & bundle overview ",
-                                jsx("span", { "aria-hidden": "true", children: "\u2197" }),
-                              ],
-                            }),
-                            jsxs("a", {
                               href: resolveAssets("#system"),
                               style: {
                                 display: resolveAssets("inline-flex"),
@@ -4012,23 +3996,6 @@ const ExtremisPage = (() => {
                               },
                               children: promoSalesCopy.section10,
                             }),
-                            jsxs("a", {
-                              href: resolveAssets("/evolution-promo/index.html?page=evolution"),
-                              style: {
-                                display: resolveAssets("inline-flex"),
-                                alignItems: resolveAssets("center"),
-                                gap: resolveAssets("8px"),
-                                minHeight: resolveAssets("44px"),
-                                marginTop: resolveAssets("10px"),
-                                fontSize: resolveAssets("15px"),
-                                color: resolveAssets("oklch(0.74 0.17 27)"),
-                              },
-                              className: "ported-hover-57",
-                              children: [
-                                "Pricing & bundle overview ",
-                                jsx("span", { "aria-hidden": "true", children: "\u2197" }),
-                              ],
-                            }),
                             jsx("a", {
                               href: resolveAssets("/evolution-promo/index.html?page=evolution"),
                               style: {
@@ -5279,7 +5246,7 @@ function PromoSalesFooter({ page }) {
             <nav key={group.title} aria-label={group.title + " footer links"}>
               <h2>{group.title}</h2>
               {group.links.map((link) => (
-                <a key={link.href} href={link.href}>
+                <a key={link.href} href={link.href} target={link.href.startsWith("/?") ? "_top" : undefined}>
                   {link.label}
                 </a>
               ))}

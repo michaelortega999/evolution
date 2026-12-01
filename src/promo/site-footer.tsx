@@ -37,11 +37,11 @@ export const promoFooterGroups = [
     links: [
       {
         label: "About Evolution Co",
-        href: "/evolution-promo/index.html?page=about",
+        href: "#features",
       },
       {
         label: "Our philosophy",
-        href: "/evolution-promo/index.html?page=philosophy",
+        href: "#features",
       },
     ],
   },
