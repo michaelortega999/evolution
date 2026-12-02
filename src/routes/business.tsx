@@ -2751,14 +2751,24 @@ function ContentCreatorPage() {
                   </button>
                   <div className="mt-2 space-y-1">
                     {stageItems.slice(0, 4).map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => openEditor(item)}
-                        className="block w-full truncate text-left text-[10px] text-slate-300 hover:text-cyan-200 px-1 py-0.5 rounded hover:bg-cyan-400/10"
-                      >
-                        {item.title}
-                      </button>
+                      <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditor(item)}
+                          className="block min-w-0 truncate text-left text-[10px] text-slate-300 hover:text-cyan-200 px-1 py-0.5 rounded hover:bg-cyan-400/10"
+                        >
+                          {item.title}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(item)}
+                          className="h-5 w-5 shrink-0 rounded flex items-center justify-center text-rose-300/80 hover:bg-rose-400/10"
+                          aria-label={`Move ${item.title} to trash`}
+                          title="Move to trash (recoverable)"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
                     ))}
                     {stageItems.length > 4 && (
                       <span className="block hud-label text-[8px] text-cyan-300/70 px-1">

@@ -555,31 +555,6 @@ const EvolutionPage = (() => {
                     minHeight: resolveAssets("112px"),
                   },
                   children: [
-                    jsxs("a", {
-                      href: resolveAssets("/evolution-promo/index.html?page=evolution"),
-                      "aria-label": "All Evolution products",
-                      style: {
-                        display: resolveAssets("inline-flex"),
-                        alignItems: resolveAssets("center"),
-                        gap: resolveAssets("18px"),
-                        fontFamily: resolveAssets("'Space Grotesk',sans-serif"),
-                        fontWeight: resolveAssets("700"),
-                        fontSize: resolveAssets("28px"),
-                        color: resolveAssets("oklch(0.965 0.006 220)"),
-                        flexShrink: resolveAssets("0"),
-                      },
-                      children: jsx("img", {
-                        src: PROMO_HEADER_LOGO_URL,
-                        alt: "Evolution OS — Higher standards. Brighter days.",
-                        style: {
-                          display: "block",
-                          width: "clamp(190px, 22vw, 300px)",
-                          height: "auto",
-                          mixBlendMode: "screen",
-                          clipPath: "inset(0 0 0 3%)",
-                        },
-                      }),
-                    }),
                     jsx("nav", {
                       className: "lp-nav",
                       "aria-label": "Main navigation",
@@ -720,52 +695,19 @@ const EvolutionPage = (() => {
                                   "Evolution OS / Life, considered",
                                 ],
                               }),
-                              jsxs("h1", {
-                                style: {
-                                  fontFamily: resolveAssets("'Space Grotesk',sans-serif"),
-                                  fontSize: resolveAssets("clamp(38px,4.6vw,72px)"),
-                                  fontWeight: resolveAssets("700"),
-                                  lineHeight: resolveAssets("1.06"),
-                                  marginTop: resolveAssets("26px"),
-                                  textWrap: resolveAssets("balance"),
-                                },
-                                children: [
-                                  gradientHeadline
-                                    ? jsx("span", {
-                                        style: {
-                                          background: resolveAssets(
-                                            "linear-gradient(120deg, oklch(0.82 0.14 205), oklch(0.78 0.14 172))",
-                                          ),
-                                          WebkitBackgroundClip: resolveAssets("text"),
-                                          backgroundClip: resolveAssets("text"),
-                                          color: resolveAssets("transparent"),
-                                        },
-                                        children: "Evolution OS ",
-                                      })
-                                    : jsx("span", {
-                                        style: { color: resolveAssets("oklch(0.82 0.14 205)") },
-                                        children: "Evolution OS ",
-                                      }),
-                                  gradientHeadline
-                                    ? jsx(Fragment, {
-                                        children: jsx("span", {
-                                          style: {
-                                            color: resolveAssets("#ffffff"),
-                                            fontSize: resolveAssets("0.44em"),
-                                            verticalAlign: resolveAssets("middle"),
-                                          },
-                                          children: "v1.0",
-                                        }),
-                                      })
-                                    : solidHeadline
-                                      ? jsx(Fragment, {
-                                          children: jsx("span", {
-                                            style: { color: resolveAssets("#ffffff"), fontSize: resolveAssets("0.44em"), verticalAlign: resolveAssets("middle") },
-                                            children: "v1.0",
-                                          }),
-                                        })
-                                      : jsx("span", { style: { color: resolveAssets("#ffffff"), fontSize: resolveAssets("0.44em"), verticalAlign: resolveAssets("middle") }, children: "v1.0" }),
-                                ],
+                              jsx("h1", {
+                                style: { marginTop: resolveAssets("26px"), lineHeight: 0 },
+                                children: jsx("img", {
+                                  src: PROMO_HEADER_LOGO_URL,
+                                  alt: "Evolution OS — Higher standards. Brighter days.",
+                                  style: {
+                                    display: "block",
+                                    width: "min(100%, 640px)",
+                                    height: "auto",
+                                    mixBlendMode: "screen",
+                                    clipPath: "inset(0 0 0 3%)",
+                                  },
+                                }),
                               }),
                               jsx("p", {
                                 style: {
