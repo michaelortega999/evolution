@@ -53,7 +53,6 @@ export function Sidebar() {
   const { pathname, searchStr } = useLocation();
   const currentSection = new URLSearchParams(searchStr).get("section") || "";
   const navKey = currentNavKey(pathname, searchStr, [...mainNav, ...secondaryNav].map((n) => n.to));
-  const workflowActive = navKey === "ai-workflow";
   const plannerActive = navKey === "evo";
   const navigate = useNavigate();
   const { data, updateProfile } = useEvolutionData();
@@ -104,18 +103,6 @@ export function Sidebar() {
       </div>
 
       <nav className="flex flex-col gap-1 flex-1">
-        <a
-          href="/?section=ai-workflow"
-          aria-current={workflowActive ? "page" : undefined}
-          className={cn(
-            "flex items-center gap-3 px-3 py-3 rounded-md hud-label text-xs border",
-            workflowActive
-              ? "bg-primary/10 border-primary/40 text-primary"
-              : "border-transparent text-foreground/70 hover:bg-primary/5 hover:text-primary",
-          )}
-        >
-          <Zap className="h-4 w-4" /> AI Workflow
-        </a>
         <a
           href="/?section=evo"
           aria-current={plannerActive ? "page" : undefined}

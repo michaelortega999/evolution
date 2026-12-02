@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { Menu, Zap, Bot } from "lucide-react";
+import { Menu, Bot } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,6 @@ export function AppBrandBar() {
   const { pathname, searchStr } = useLocation();
   const currentSection = new URLSearchParams(searchStr).get("section") || "";
   const navKey = currentNavKey(pathname, searchStr, [...mainNav, ...secondaryNav].map((n) => n.to));
-  const workflowActive = navKey === "ai-workflow";
   const plannerActive = navKey === "evo";
   const [open, setOpen] = useState(false);
   return (
@@ -31,18 +30,6 @@ export function AppBrandBar() {
             <BrandMark compact />
           </SheetHeader>
           <nav className="mt-6 flex flex-col gap-1" aria-label="Main">
-            <a
-          href="/?section=ai-workflow"
-          aria-current={workflowActive ? "page" : undefined} onClick={() => setOpen(false)}
-          className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-md hud-label text-xs border",
-            workflowActive
-              ? "bg-primary/10 border-primary/40 text-primary"
-              : "border-transparent text-foreground/70 hover:bg-primary/5 hover:text-primary",
-          )}
-        >
-          <Zap className="h-4 w-4" /> AI Workflow
-        </a>
         <a
           href="/?section=evo"
           aria-current={plannerActive ? "page" : undefined} onClick={() => setOpen(false)}

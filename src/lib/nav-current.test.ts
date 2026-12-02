@@ -8,8 +8,8 @@ describe("nav current item", () => {
     expect(currentNavKey("/", "", routes)).toBe("/");
     expect(currentCount("/", "")).toBe(1);
   });
-  it("AI Workflow, not Home", () => {
-    expect(currentNavKey("/", "?section=ai-workflow", routes)).toBe("ai-workflow");
+  it("old AI Workflow link marks the unified Evo Planner, not Home", () => {
+    expect(currentNavKey("/", "?section=ai-workflow", routes)).toBe("evo");
     expect(currentCount("/", "?section=ai-workflow")).toBe(1);
   });
   it("Evo Planner for evo and alfred", () => {

@@ -902,6 +902,8 @@ import {
   ChevronRight,
   Sprout,
   Home,
+  Bot,
+  Zap,
 } from "lucide-react";
 import { Outlet, Link, createRootRoute, HeadContent, Scripts, useRouterState } from "@tanstack/react-router";
 
@@ -1125,23 +1127,13 @@ function RootComponent() {
     );
   if (pathname.startsWith("/evolution-mobile/"))
     return <div role="alert">Mobile asset unavailable. Open the Dashboard from the main app.</div>;
-  if (section === "ai-workflow")
+  if (section === "evo" || section === "alfred" || section === "ai-workflow")
     return (
       <>
-        <AIWorkflowFeaturePage />
-        <Toaster />
-      </>
-    );
-  if (section === "evo" || section === "alfred")
-    return (
-      <>
-        {isPhone ? (
-          <EvoAssistantPage />
-        ) : (
-          <HomeShell>
-            <EvoAssistantPage />
-          </HomeShell>
-        )}
+        <EvoPlannerSection
+          view={section === "ai-workflow" || new URLSearchParams(searchStr).get("view") === "workflow" ? "workflow" : "planner"}
+          isPhone={isPhone}
+        />
         <Toaster />
       </>
     );
@@ -1165,7 +1157,47 @@ function RootComponent() {
   );
 }
 
-function AIWorkflowFeaturePage() {
+/** Unified Evo Planner: the planner tools and the AI Workflow map share one section, switched by ?view=workflow. */
+function EvoPlannerSection({ view, isPhone }: { view: "planner" | "workflow"; isPhone: boolean }) {
+  useEffect(() => {
+    // Old /?section=ai-workflow links land on the unified section's workflow view.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("section") === "ai-workflow") {
+      params.set("section", "evo");
+      params.set("view", "workflow");
+      window.history.replaceState(window.history.state, "", `/?${params.toString()}${window.location.hash}`);
+    }
+  }, []);
+  const tabs = (
+    <nav className="evo-unified-tabs" aria-label="Evo Planner views">
+      <a href="/?section=evo" aria-current={view === "planner" ? "page" : undefined}>
+        <Bot size={14} /> Planner
+      </a>
+      <a href="/?section=evo&view=workflow" aria-current={view === "workflow" ? "page" : undefined}>
+        <Zap size={14} /> AI Workflow
+      </a>
+    </nav>
+  );
+  if (view === "workflow")
+    return (
+      <>
+        <AIWorkflowFeaturePage tabs={tabs} />
+      </>
+    );
+  return isPhone ? (
+    <>
+      {tabs}
+      <EvoAssistantPage />
+    </>
+  ) : (
+    <HomeShell>
+      {tabs}
+      <EvoAssistantPage />
+    </HomeShell>
+  );
+}
+
+function AIWorkflowFeaturePage({ tabs }: { tabs?: import("react").ReactNode }) {
   const [ready, setReady] = useState(false);
   const [generation, setGeneration] = useState(0);
   useEffect(() => {
@@ -1184,6 +1216,7 @@ function AIWorkflowFeaturePage() {
   }, []);
   return (
     <HomeShell>
+      {tabs}
       <AIWorkflowDashboard
         key={generation}
         ready={ready}
