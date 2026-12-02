@@ -35,6 +35,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           connection_id?: string | null
           created_at?: string
@@ -104,6 +105,7 @@ export type Database = {
           owner_id: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           as_of?: string | null
@@ -144,6 +146,7 @@ export type Database = {
           transactions_cursor: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token_ciphertext: string
           access_token_iv: string
@@ -182,6 +185,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           environment?: string
@@ -234,6 +238,7 @@ export type Database = {
           source: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount: number
@@ -290,6 +295,206 @@ export type Database = {
           },
         ]
       }
+      evo_admin_settings: {
+        Row: {
+          ai_enabled: boolean
+          daily_token_limit: number
+          id: number
+          max_output_tokens: number
+          model: string
+          monthly_token_limit: number
+          per_user_daily_requests: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_enabled?: boolean
+          daily_token_limit?: number
+          id?: number
+          max_output_tokens?: number
+          model?: string
+          monthly_token_limit?: number
+          per_user_daily_requests?: number
+          updated_at?: string
+        }
+        Update: {
+          ai_enabled?: boolean
+          daily_token_limit?: number
+          id?: number
+          max_output_tokens?: number
+          model?: string
+          monthly_token_limit?: number
+          per_user_daily_requests?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      evo_conversations: {
+        Row: {
+          archived: boolean
+          category: string | null
+          created_at: string
+          id: string
+          pinned: boolean
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived?: boolean
+          category?: string | null
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          archived?: boolean
+          category?: string | null
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      evo_memories: {
+        Row: {
+          content: string
+          created_at: string
+          enabled: boolean
+          id: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      evo_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id?: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evo_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "evo_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evo_preferences: {
+        Row: {
+          context_modules: string[]
+          memory_enabled: boolean
+          preferred_name: string | null
+          response_length: string
+          style: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          context_modules?: string[]
+          memory_enabled?: boolean
+          preferred_name?: string | null
+          response_length?: string
+          style?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          context_modules?: string[]
+          memory_enabled?: boolean
+          preferred_name?: string | null
+          response_length?: string
+          style?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      evo_usage: {
+        Row: {
+          created_at: string
+          error_code: string | null
+          id: string
+          input_tokens: number
+          latency_ms: number
+          model: string
+          output_tokens: number
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error_code?: string | null
+          id?: string
+          input_tokens?: number
+          latency_ms?: number
+          model: string
+          output_tokens?: number
+          status: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          error_code?: string | null
+          id?: string
+          input_tokens?: number
+          latency_ms?: number
+          model?: string
+          output_tokens?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -298,6 +503,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -317,19 +523,20 @@ export type Database = {
       user_data: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -340,7 +547,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      is_finance_owner: { Args: never; Returns: boolean }
+      is_finance_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

@@ -25,6 +25,7 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as VisionRouteImport } from './routes/vision'
 import { Route as WealthRouteImport } from './routes/wealth'
+import { Route as ApiEvoChatRouteImport } from './routes/api/evo-chat'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -106,6 +107,11 @@ const WealthRoute = WealthRouteImport.update({
   path: '/wealth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEvoChatRoute = ApiEvoChatRouteImport.update({
+  id: '/api/evo-chat',
+  path: '/api/evo-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/vision': typeof VisionRoute
   '/wealth': typeof WealthRoute
+  '/api/evo-chat': typeof ApiEvoChatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/vision': typeof VisionRoute
   '/wealth': typeof WealthRoute
+  '/api/evo-chat': typeof ApiEvoChatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/vision': typeof VisionRoute
   '/wealth': typeof WealthRoute
+  '/api/evo-chat': typeof ApiEvoChatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/vision'
     | '/wealth'
+    | '/api/evo-chat'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/vision'
     | '/wealth'
+    | '/api/evo-chat'
   id:
     | '__root__'
     | '/'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/vision'
     | '/wealth'
+    | '/api/evo-chat'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,6 +248,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   VisionRoute: typeof VisionRoute
   WealthRoute: typeof WealthRoute
+  ApiEvoChatRoute: typeof ApiEvoChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/evo-chat': {
+      id: '/api/evo-chat'
+      path: '/api/evo-chat'
+      fullPath: '/api/evo-chat'
+      preLoaderRoute: typeof ApiEvoChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -372,6 +392,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   VisionRoute: VisionRoute,
   WealthRoute: WealthRoute,
+  ApiEvoChatRoute: ApiEvoChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

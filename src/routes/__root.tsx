@@ -904,7 +904,9 @@ import {
   Home,
   Bot,
   Zap,
+  MessageSquare,
 } from "lucide-react";
+import { EvoChat } from "@/components/evolution/evo/EvoChat";
 import { Outlet, Link, createRootRoute, HeadContent, Scripts, useRouterState } from "@tanstack/react-router";
 
 import "../styles.css";
@@ -1131,7 +1133,11 @@ function RootComponent() {
     return (
       <>
         <EvoPlannerSection
-          view={section === "ai-workflow" || new URLSearchParams(searchStr).get("view") === "workflow" ? "workflow" : "planner"}
+          view={(() => {
+            const q = new URLSearchParams(searchStr);
+            if (section === "ai-workflow" || q.get("view") === "workflow") return "workflow";
+            return q.get("view") === "planner" || q.get("tool") || section === "alfred" ? "planner" : "chat";
+          })()}
           isPhone={isPhone}
         />
         <Toaster />
@@ -1158,7 +1164,7 @@ function RootComponent() {
 }
 
 /** Unified Evo Planner: the planner tools and the AI Workflow map share one section, switched by ?view=workflow. */
-function EvoPlannerSection({ view, isPhone }: { view: "planner" | "workflow"; isPhone: boolean }) {
+function EvoPlannerSection({ view, isPhone }: { view: "chat" | "planner" | "workflow"; isPhone: boolean }) {
   useEffect(() => {
     // Old /?section=ai-workflow links land on the unified section's workflow view.
     const params = new URLSearchParams(window.location.search);
@@ -1170,7 +1176,10 @@ function EvoPlannerSection({ view, isPhone }: { view: "planner" | "workflow"; is
   }, []);
   const tabs = (
     <nav className="evo-unified-tabs" aria-label="Evo Planner views">
-      <a href="/?section=evo" aria-current={view === "planner" ? "page" : undefined}>
+      <a href="/?section=evo" aria-current={view === "chat" ? "page" : undefined}>
+        <MessageSquare size={14} /> Evo
+      </a>
+      <a href="/?section=evo&view=planner" aria-current={view === "planner" ? "page" : undefined}>
         <Bot size={14} /> Planner
       </a>
       <a href="/?section=evo&view=workflow" aria-current={view === "workflow" ? "page" : undefined}>
@@ -1183,6 +1192,18 @@ function EvoPlannerSection({ view, isPhone }: { view: "planner" | "workflow"; is
       <>
         <AIWorkflowFeaturePage tabs={tabs} />
       </>
+    );
+  if (view === "chat")
+    return isPhone ? (
+      <>
+        {tabs}
+        <EvoChat />
+      </>
+    ) : (
+      <HomeShell>
+        {tabs}
+        <EvoChat />
+      </HomeShell>
     );
   return isPhone ? (
     <>

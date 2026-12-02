@@ -1,0 +1,1 @@
+- Evo chat (/?section=evo default view) streams via src/routes/api/evo-chat.ts (bearer-auth, RLS client for user data, service role only for limits/usage); AI stays off until the owner enables evo_admin_settings.ai_enabled; usage rows never hold message text; context is opt-in per module (src/lib/evo-core.ts, tested). Why: no surprise spend, no cross-account data.
