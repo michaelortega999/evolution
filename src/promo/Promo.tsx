@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import React from "react";
-import { AUTH_LOGO_URL as PROMO_HEADER_LOGO_URL } from "@/lib/auth-logo";
+import { CustomizationShowcase } from "./CustomizationShowcase";
+const PROMO_HEADER_LOGO_URL = "/evolution-promo/assets/evolution-os-official.png";
 import { promoSalesCopy, promoFooterGroups } from "./site-footer";
 import { claudePromoAssets as ASSETS } from "./content";
 // Original owner-supplied Extremis artwork; embedded unchanged for a durable preview asset.
@@ -134,6 +135,7 @@ const EvolutionPage = (() => {
   const NAV = [
     ["features", "Philosophy"],
     ["system", "The system"],
+    ["customization", "Make it yours"],
     ["workflow", "Deep work"],
     ["access", "Access"],
     ["faq", "FAQ"],
@@ -664,6 +666,7 @@ const EvolutionPage = (() => {
                         },
                         children: [
                           jsxs("div", {
+                            className: "evolution-hero-copy",
                             style: {
                               position: resolveAssets("relative"),
                               zIndex: resolveAssets("2"),
@@ -695,7 +698,8 @@ const EvolutionPage = (() => {
                                   "Evolution OS / Life, considered",
                                 ],
                               }),
-                              jsx("h1", {
+                              jsx("div", {
+                                className: "evolution-hero-logo",
                                 style: { marginTop: resolveAssets("26px"), lineHeight: 0 },
                                 children: jsx("img", {
                                   src: PROMO_HEADER_LOGO_URL,
@@ -705,14 +709,14 @@ const EvolutionPage = (() => {
                                     width: "min(100%, 640px)",
                                     height: "auto",
                                     mixBlendMode: "screen",
-                                    clipPath: "inset(0 0 0 3%)",
+                                    objectFit: "contain",
                                   },
                                 }),
                               }),
-                              jsx("p", {
+                              jsx("h1", {
                                 style: {
                                   fontFamily: resolveAssets("'Space Grotesk',sans-serif"),
-                                  fontSize: resolveAssets("clamp(19px,2.3vw,32px)"),
+                                  fontSize: resolveAssets("clamp(28px,2.6vw,36px)"),
                                   fontWeight: resolveAssets("600"),
                                   lineHeight: resolveAssets("1.3"),
                                   marginTop: resolveAssets("12px"),
@@ -742,56 +746,7 @@ const EvolutionPage = (() => {
                                         children: "The system for your best self.",
                                       }),
                               }),
-                              jsx("div", {
-                                style: {
-                                  display: resolveAssets("grid"),
-                                  gridTemplateColumns: resolveAssets("repeat(3,minmax(0,1fr))"),
-                                  gap: resolveAssets("clamp(12px,1.7vw,24px)"),
-                                  marginTop: resolveAssets("34px"),
-                                  maxWidth: resolveAssets("510px"),
-                                },
-                                children: (pillars || []).map((p2, index) =>
-                                  jsx(
-                                    React.Fragment,
-                                    {
-                                      children: jsxs("div", {
-                                        style: { minWidth: resolveAssets("0") },
-                                        children: [
-                                          jsx("span", {
-                                            style: {
-                                              display: resolveAssets("block"),
-                                              color: resolveAssets("oklch(0.82 0.14 205)"),
-                                              height: resolveAssets("30px"),
-                                            },
-                                            children: p2.icon,
-                                          }),
-                                          jsx("h2", {
-                                            style: {
-                                              fontFamily: resolveAssets("'JetBrains Mono',monospace"),
-                                              fontSize: resolveAssets("16px"),
-                                              fontWeight: resolveAssets("500"),
-                                              textTransform: resolveAssets("uppercase"),
-                                              marginTop: resolveAssets("12px"),
-                                              lineHeight: resolveAssets("1.65"),
-                                            },
-                                            children: p2.title,
-                                          }),
-                                          jsx("p", {
-                                            style: {
-                                              fontSize: resolveAssets("14px"),
-                                              lineHeight: resolveAssets("1.7"),
-                                              color: resolveAssets("oklch(0.72 0.018 225)"),
-                                              marginTop: resolveAssets("7px"),
-                                            },
-                                            children: p2.text,
-                                          }),
-                                        ],
-                                      }),
-                                    },
-                                    index,
-                                  ),
-                                ),
-                              }),
+                              jsx("p", { className: "evolution-hero-summary", children: "Bring tasks, goals, calendars and projects into one workspace you can make your own. Plan around real life with connected tools and optional Evo intelligence." }),
                               jsxs("div", {
                                 style: {
                                   display: resolveAssets("flex"),
@@ -821,7 +776,7 @@ const EvolutionPage = (() => {
                                     },
                                     className: "ported-hover-17",
                                     children: [
-                                      "Sign Up",
+                                      "Create your account",
                                     ],
                                   }),
                                   jsx("a", {
@@ -868,7 +823,7 @@ const EvolutionPage = (() => {
                                       background: resolveAssets("oklch(0.78 0.14 172)"),
                                     },
                                   }),
-                                  "Built for the disciplined few",
+                                  "Build around your life",
                                 ],
                               }),
                             ],
@@ -1218,6 +1173,7 @@ const EvolutionPage = (() => {
                       }),
                     }),
                   }),
+                  jsx(CustomizationShowcase, {}),
                   jsx("section", {
                     id: "system",
                     "data-screen-label": "Modules",
@@ -2787,7 +2743,7 @@ const EvolutionPage = (() => {
                             color: resolveAssets("oklch(0.72 0.018 225)"),
                             marginTop: resolveAssets("20px"),
                           },
-                          children: "Built for the disciplined few.",
+                          children: "Build around the life you already have.",
                         }),
                         jsxs("a", {
                           href: resolveAssets("#system"),

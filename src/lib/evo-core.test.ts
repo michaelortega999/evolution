@@ -23,3 +23,23 @@ describe("evo-core", () => {
     expect(limitReason(l, 0, 0, 1000)).toMatch(/paused/);
   });
 });
+
+import { scheduleConflict, systemPrompt } from "./evo-core";
+describe("schedule-aware planning",()=>{
+ const event={type:"event" as const,title:"Focus",date:"2026-12-03",time:"09:00",endTime:"10:00"};
+ it("blocks overlapping commitments but permits adjacent confirmed times",()=>{
+  expect(scheduleConflict(event,[{date:event.date,time:"08:30",endTime:"09:30",title:"Work"}])).toMatch(/overlaps/);
+  expect(scheduleConflict(event,[{date:event.date,time:"08:00",endTime:"09:00",title:"Work"}])).toBeNull();
+ });
+ it("does not invent durations",()=>{
+  expect(scheduleConflict({...event,endTime:undefined},[])).toMatch(/start and end/);
+  expect(scheduleConflict(event,[{date:event.date,time:"08:00",title:"Work"}])).toMatch(/unknown duration/);
+ });
+ it("shares sleep only with permission and carries end times",()=>{
+  const data={recovery:[{date:event.date,sleepHours:6,stress:"High"}],calendar:[{...event,title:"Work"}]};
+  expect(buildContext(data,["calendar"],event.date)).toContain("09:00–10:00 Work");
+  expect(buildContext(data,["calendar"],event.date)).not.toContain("sleep 6");
+  expect(buildContext(data,["recovery"],event.date)).toContain("sleep 6h");
+  expect(systemPrompt({preferred_name:null,response_length:"brief",style:"calm"},[],"",event.date)).toContain("never infer free time");
+ });
+});

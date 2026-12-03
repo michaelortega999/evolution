@@ -910,6 +910,7 @@ import { EvoChat } from "@/components/evolution/evo/EvoChat";
 import { Outlet, Link, createRootRoute, HeadContent, Scripts, useRouterState } from "@tanstack/react-router";
 
 import "../styles.css";
+import "../styles/card-geometry.css";
 import { useTheme } from "@/lib/use-theme";
 import { FocusNotification } from "@/components/evolution/FocusNotification";
 import { MobileBottomNav } from "@/components/evolution/MobileBottomNav";
@@ -1151,7 +1152,8 @@ function RootComponent() {
     pathname !== "/hobby" &&
     pathname !== "/calendar" &&
     pathname !== "/goals" &&
-    pathname !== "/vision"
+    pathname !== "/vision" &&
+    pathname !== "/mind-map"
   ) return <MobileApp />;
   return (
     <>
@@ -2441,7 +2443,7 @@ function CustomerAccessPage({ authState, accountSelected }: {
           </section>
         ) : (
           <section id="access-overview" aria-label="Create your Evolution account" className="access-card rounded-2xl mx-auto max-w-md p-7 sm:p-9">
-            <AuthPanel embedded initialMode={accountSelected ? "signin" : "signup"} />
+            <AuthPanel embedded initialMode="signup" />
             <a href="/?section=access" className="mt-5 block text-center text-sm text-cyan-300 hover:underline">
               Purchase &amp; website access
             </a>

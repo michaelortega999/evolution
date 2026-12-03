@@ -251,6 +251,7 @@ export function MobileApp() {
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-background">
       <nav aria-label="Product website" className="flex justify-end gap-4 border-b border-primary/30 px-3">
+        <Link to="/mind-map" onClick={() => { if (readyRef.current) pullMobileIntoDesktop(); }} className="inline-flex min-h-11 items-center text-sm text-primary">Mind Map</Link>
         <Link
           to="/vision"
           onClick={() => { if (readyRef.current) pullMobileIntoDesktop(); }}

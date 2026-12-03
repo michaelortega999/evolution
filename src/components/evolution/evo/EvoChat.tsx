@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useEvolutionData, useCloudStatus, uid } from "@/lib/evolution-data";
 import { localISO } from "@/lib/utils";
-import { EVO_MODULES, parseActions, type EvoAction, type EvoModuleKey } from "@/lib/evo-core";
+import { EVO_MODULES, scheduleConflict, parseActions, type EvoAction, type EvoModuleKey } from "@/lib/evo-core";
 import { getEvoAdmin } from "@/lib/evo-admin.functions";
 import { Archive, Check, Copy, Pencil, PanelLeft, PanelRight, Pin, Plus, RotateCcw, Search, Send, Square, Trash2 } from "lucide-react";
 
@@ -195,13 +195,19 @@ export function EvoChat() {
 
   const [applied, setApplied] = useState<Record<string, "pending" | "saved">>({});
   const apply = (key: string, a: EvoAction) => {
+    if (cloud === "loading" || applied[key]) return;
+    let blocked = false;
     mutate((prev) => {
+      if (a.type === "event") {
+        const conflict = scheduleConflict(a, prev.calendar);
+        if (conflict) { blocked = true; setError(conflict); return {}; }
+      }
       if (a.type === "task") return { evoTasks: [...prev.evoTasks, { id: uid(), text: a.title, category: "Notes", priority: "Medium", due: a.due, status: "Not Started" }] };
-      if (a.type === "event") return { calendar: [...prev.calendar, { id: uid(), title: a.title, date: a.date, time: a.time }] };
+      if (a.type === "event") return { calendar: [...prev.calendar, { id: uid(), title: a.title, date: a.date, time: a.time, endTime: a.endTime }] };
       if (a.type === "note") return { notes: [...prev.notes, { id: uid(), text: a.text, done: false }] };
       return { visionMilestones: [...prev.visionMilestones, { id: uid(), title: a.title, date: a.date, done: false }] };
     });
-    setApplied((x) => ({ ...x, [key]: "pending" }));
+    if (!blocked) setApplied((x) => ({ ...x, [key]: "pending" }));
   };
   useEffect(() => {
     if (cloud === "synced") setApplied((x) => Object.fromEntries(Object.entries(x).map(([k]) => [k, "saved" as const])));
@@ -286,7 +292,7 @@ export function EvoChat() {
                   {parsed?.actions.map((a, i) => {
                     const key = `${m.id}:${i}`;
                     const st = applied[key];
-                    const label = a.type === "task" ? `Task: ${a.title} (due ${a.due})` : a.type === "event" ? `Event: ${a.title}, ${a.date} ${a.time}` : a.type === "note" ? `Note: ${a.text}` : `Vision milestone: ${a.title} (${a.date})`;
+                    const label = a.type === "task" ? `Task: ${a.title} (due ${a.due})` : a.type === "event" ? `Event: ${a.title}, ${a.date} ${a.time}–${a.endTime || "end time needed"}` : a.type === "note" ? `Note: ${a.text}` : `Vision milestone: ${a.title} (${a.date})`;
                     return (
                       <div key={key} className="evo-action">
                         <span>Suggested · {label}</span>

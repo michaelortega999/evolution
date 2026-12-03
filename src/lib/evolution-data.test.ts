@@ -557,3 +557,22 @@ describe("mergeEvolutionData does not mutate inputs", () => {
     expect(out).not.toBe(l); expect(JSON.stringify(l)).toBe(before); expect(out.habitLog.w).toEqual(["2026-10-14"]);
   });
 });
+
+describe("workflow 002 persistence", () => {
+  it("saves mind maps and appearance, preserves tombstones, and isolates owners", async () => {
+    cloud.U = {...defaultData, _version:6};
+    await __cloudTest.activateCloudForUser("U");
+    edit({mindMaps:[{id:"m",title:"Work"}],mindNodes:[{id:"n",mapId:"m",title:"Idea",body:"Keep",x:20,y:30,color:"primary",deleted:true}],mindEdges:[],settings:{...defaultData.settings,cardStyle:"tactical",customization:{primary:"#146b49",secondary:"#d5ffec",background:"grid",glass:70,glow:40,blur:20,animations:true,dark:true}}});
+    await tick();
+    await __cloudTest.flushSave();
+    expect(cloud.U.mindNodes[0]).toMatchObject({deleted:true,body:"Keep"});
+    expect(cloud.U.settings.customization.background).toBe("grid");
+    __cloudTest.deactivateCloud();
+    await __cloudTest.activateCloudForUser("B");
+    expect(local().mindMaps).toEqual([]);
+    await __cloudTest.activateCloudForUser("U");
+    expect(local().mindMaps[0].title).toBe("Work");
+    expect(local().mindNodes[0].deleted).toBe(true);
+    expect(local().settings.cardStyle).toBe("tactical");
+  });
+});

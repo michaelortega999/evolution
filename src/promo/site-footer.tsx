@@ -1,16 +1,16 @@
 export const promoSalesCopy = {
-  section1: "Explore the systems and compare plans. Checkout is not connected yet.",
+  section1: "Explore Evolution OS, then create your account to review payment.",
   section2:
     "Product previews show illustrative sample content. Explore the features, compare the systems, and find the right fit for your routine.",
   section3:
-    "Evolution OS is listed at $15/month. The Evolution Co Bundle includes both systems at $15/month. Explore the dashboard and modules here; use Account & access to sign in. Checkout is not connected yet.",
+    "Evolution OS is listed at $14.99/month. Create your account, then review the subscription in Stripe. Access is activated after purchase confirmation.",
   section4:
     "Use Account & access to manage sign-in. The product tour does not import or display your personal records. Product-specific privacy, security, synchronization, and import capabilities are not described on this page.",
-  section5: "Evolution OS · $15/month",
+  section5: "Evolution OS · $14.99/month",
   section6:
     "Explore the actual dashboard and discover how its seven modules bring daily priorities, focused work, and reflection together.",
   section7:
-    "The Evolution Co Bundle brings both systems together for $15/month. This is a product overview; use Account & access to sign in. Checkout is not connected yet.",
+    "Start with an Evolution account, then review your subscription and payment details in Stripe. Access is activated after purchase confirmation.",
   section8:
     "Extremis OS is listed at $15/month. The Evolution Co Bundle includes both systems at $15/month. Explore the product here; use Account & access to sign in. Checkout is not connected yet.",
   section9: "Extremis OS · $15/month",
@@ -20,7 +20,7 @@ export const promoSalesCopy = {
     "Explore Evolution OS for daily life. Compare features and view product previews.",
   tagline: "Higher standards. Brighter days.",
   summary: "A purpose-built system for your daily life.",
-  availability: "Product tour · Illustrative sample content. Checkout is not connected yet.",
+  availability: "Product tour · Illustrative sample content. Account required for payment.",
 };
 export const promoFooterGroups = [
   {

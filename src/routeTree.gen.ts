@@ -19,6 +19,7 @@ import { Route as GoalsRouteImport } from './routes/goals'
 import { Route as HobbyRouteImport } from './routes/hobby'
 import { Route as InvestingRouteImport } from './routes/investing'
 import { Route as JournalRouteImport } from './routes/journal'
+import { Route as MindMapRouteImport } from './routes/mind-map'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as NutritionRouteImport } from './routes/nutrition'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -77,6 +78,11 @@ const JournalRoute = JournalRouteImport.update({
   path: '/journal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MindMapRoute = MindMapRouteImport.update({
+  id: '/mind-map',
+  path: '/mind-map',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotesRoute = NotesRouteImport.update({
   id: '/notes',
   path: '/notes',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/hobby': typeof HobbyRoute
   '/investing': typeof InvestingRoute
   '/journal': typeof JournalRoute
+  '/mind-map': typeof MindMapRoute
   '/notes': typeof NotesRoute
   '/nutrition': typeof NutritionRoute
   '/reports': typeof ReportsRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/hobby': typeof HobbyRoute
   '/investing': typeof InvestingRoute
   '/journal': typeof JournalRoute
+  '/mind-map': typeof MindMapRoute
   '/notes': typeof NotesRoute
   '/nutrition': typeof NutritionRoute
   '/reports': typeof ReportsRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/hobby': typeof HobbyRoute
   '/investing': typeof InvestingRoute
   '/journal': typeof JournalRoute
+  '/mind-map': typeof MindMapRoute
   '/notes': typeof NotesRoute
   '/nutrition': typeof NutritionRoute
   '/reports': typeof ReportsRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/hobby'
     | '/investing'
     | '/journal'
+    | '/mind-map'
     | '/notes'
     | '/nutrition'
     | '/reports'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/hobby'
     | '/investing'
     | '/journal'
+    | '/mind-map'
     | '/notes'
     | '/nutrition'
     | '/reports'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/hobby'
     | '/investing'
     | '/journal'
+    | '/mind-map'
     | '/notes'
     | '/nutrition'
     | '/reports'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   HobbyRoute: typeof HobbyRoute
   InvestingRoute: typeof InvestingRoute
   JournalRoute: typeof JournalRoute
+  MindMapRoute: typeof MindMapRoute
   NotesRoute: typeof NotesRoute
   NutritionRoute: typeof NutritionRoute
   ReportsRoute: typeof ReportsRoute
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JournalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mind-map': {
+      id: '/mind-map'
+      path: '/mind-map'
+      fullPath: '/mind-map'
+      preLoaderRoute: typeof MindMapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/notes': {
       id: '/notes'
       path: '/notes'
@@ -386,6 +406,7 @@ const rootRouteChildren: RootRouteChildren = {
   HobbyRoute: HobbyRoute,
   InvestingRoute: InvestingRoute,
   JournalRoute: JournalRoute,
+  MindMapRoute: MindMapRoute,
   NotesRoute: NotesRoute,
   NutritionRoute: NutritionRoute,
   ReportsRoute: ReportsRoute,

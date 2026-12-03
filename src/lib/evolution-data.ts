@@ -1,3 +1,4 @@
+import type { MindMap, MindNode, MindEdge } from "./mind-map";
 import { localISO, type EvoRoutineRecord, type EvoAssistantMessage } from "./utils";
 import {
   mergeValue,
@@ -598,6 +599,9 @@ export interface EvolutionData {
   events: { date: string; text: string }[];
   goals: Goal[];
   calendar: CalendarEvent[];
+  mindMaps: MindMap[];
+  mindNodes: MindNode[];
+  mindEdges: MindEdge[];
   visionBoard: VisionBoardItem[];
   visionTimelines: VisionTimeline[];
   visionMilestones: VisionMilestone[];
@@ -740,6 +744,9 @@ export const defaultData: EvolutionData = {
   events: [],
   goals: [],
   calendar: [],
+  mindMaps: [],
+  mindNodes: [],
+  mindEdges: [],
   visionBoard: [],
   visionTimelines: [],
   visionMilestones: [],
@@ -911,6 +918,9 @@ function hydrate(parsed: StoredShape): EvolutionData {
     events: parsed.events ?? [],
     goals: parsed.goals ?? [],
     calendar: parsed.calendar ?? [],
+    mindMaps: Array.isArray(parsed.mindMaps) ? parsed.mindMaps : [],
+    mindNodes: Array.isArray(parsed.mindNodes) ? parsed.mindNodes : [],
+    mindEdges: Array.isArray(parsed.mindEdges) ? parsed.mindEdges : [],
     visionBoard: Array.isArray(parsed.visionBoard) ? parsed.visionBoard : [],
     visionTimelines: Array.isArray(parsed.visionTimelines) ? parsed.visionTimelines : [],
     visionMilestones: Array.isArray(parsed.visionMilestones) ? parsed.visionMilestones : [],
