@@ -1,3 +1,5 @@
+import { createContext, useContext } from "react";
+export const EmbeddedModule = createContext(false);
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -14,7 +16,16 @@ interface ModuleLayoutProps {
 }
 
 export function ModuleLayout({ number, title, subtitle, icon: Icon, children }: ModuleLayoutProps) {
-  useKeyboardShortcuts();
+  const embedded = useContext(EmbeddedModule);
+  useKeyboardShortcuts(!embedded);
+  if (embedded) return <>
+    <header className="hud-card p-4 flex items-center gap-3">
+      <Icon className="h-5 w-5 text-primary" />
+      <div><h1 className="hud-label text-xl text-primary">{title}</h1>
+      {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}</div>
+    </header>
+    {children}
+  </>;
 
   return (
     <div className="min-h-screen p-4 md:p-6">

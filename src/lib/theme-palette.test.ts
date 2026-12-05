@@ -306,7 +306,7 @@ describe("final closure: gradient cards, headings, invalid customization", () =>
     expect(rule).toContain("var(--card-line)");
     expect(rule).toContain(':not([class*="to-transparent"])');
     expect(rule).toContain(SEMANTIC_EXCLUDE);
-    for (const [file, cls] of [["src/routes/calendar.tsx", "from-[#071623]"], ["src/routes/goals.tsx", "from-[#081521]"]])
+    for (const [file, cls] of [["src/routes/calendar.tsx", "from-[#071623]"], ["src/components/evolution/GoalsWorkspace.tsx", "from-[#081521]"]])
       expect(readFileSync(file, "utf8")).toContain(cls);
   });
   it("ordinary headings everywhere (e.g. Business text-cyan-50 h2) follow secondary, semantic excluded", () => {

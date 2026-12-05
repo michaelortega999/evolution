@@ -25,7 +25,7 @@ function Core({ state, small }: { state: "idle" | "processing" | "responding"; s
   );
 }
 
-export function EvoChat() {
+export function EvoChat({ visible: isVisible = true }: { visible?: boolean }) {
   const [convs, setConvs] = useState<Conv[]>([]);
   const [activeId, setActiveId] = useState<string | null>(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("c")));
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -51,9 +51,13 @@ export function EvoChat() {
 
   const setUrl = (id: string | null) => {
     const p = new URLSearchParams(window.location.search);
+    // A response may start a conversation while Evo is retained behind another workspace.
+    if (p.get("section") !== "evo" || window.location.pathname !== "/") return;
     if (id) p.set("c", id); else p.delete("c");
     window.history.replaceState(window.history.state, "", `/?${p.toString()}`);
   };
+  // Returning to a retained conversation restores its deep link without reloading it.
+  useEffect(() => { if (isVisible) setUrl(activeId); }, [activeId, isVisible]);
   const loadConvs = useCallback(async () => {
     const { data: rows, error: e } = await supabase.from("evo_conversations").select("id,title,category,pinned,archived,updated_at").order("updated_at", { ascending: false }).limit(200);
     if (e) setError("Couldn't load your conversations."); else setConvs(rows);
@@ -79,8 +83,8 @@ export function EvoChat() {
     });
     return () => { live = false; };
   }, [activeId, temporary]);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [msgs]);
-  useEffect(() => { taRef.current?.focus(); }, [activeId, status]);
+  useEffect(() => { if (isVisible) endRef.current?.scrollIntoView({ block: "end" }); }, [msgs]);
+  useEffect(() => { if (isVisible) taRef.current?.focus(); }, [activeId, status]);
   useEffect(() => () => abortRef.current?.abort(), []);
   useEffect(() => { if (window.innerWidth < 768) setSideOpen(false); }, []);
 
