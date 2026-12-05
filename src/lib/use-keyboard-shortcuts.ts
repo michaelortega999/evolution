@@ -12,10 +12,11 @@ export const MODULE_ROUTES = [
   { key: "8", to: "/hobby" as const, label: "Hobby" },
 ];
 
-export function useKeyboardShortcuts() {
+export function useKeyboardShortcuts(enabled = true) {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!enabled) return;
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
@@ -33,5 +34,5 @@ export function useKeyboardShortcuts() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [navigate]);
+  }, [navigate, enabled]);
 }

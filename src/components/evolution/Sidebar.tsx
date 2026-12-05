@@ -105,8 +105,8 @@ export function Sidebar() {
       </div>
 
       <nav className="flex flex-col gap-1 flex-1">
-        <a
-          href="/?section=evo"
+        <Link
+          to="/" search={{ section: "evo" } as any}
           aria-current={plannerActive ? "page" : undefined}
           className={cn(
             "flex items-center gap-3 px-3 py-3 rounded-md hud-label text-xs border",
@@ -116,7 +116,7 @@ export function Sidebar() {
           )}
         >
           <Bot className="h-4 w-4" /> Evo Planner
-        </a>
+        </Link>
         {mainNav.map((item) => {
           const isActive = navKey === item.to;
           return (

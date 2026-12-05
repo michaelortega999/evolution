@@ -1,3 +1,5 @@
+import { SequenceWorkspace } from "@/components/evolution/sequence/SequenceWorkspace";
+import { sequenceIndex } from "@/components/evolution/sequence/navigation";
 import { ProductLanding } from "@/components/evolution/ProductLanding";
 import { AuthPanel } from "./auth";
 import { useState as useWFState, useEffect as useWFEffect } from "react";
@@ -1130,6 +1132,11 @@ function RootComponent() {
     );
   if (pathname.startsWith("/evolution-mobile/"))
     return <div role="alert">Mobile asset unavailable. Open the Dashboard from the main app.</div>;
+  const sequence = sequenceIndex(pathname, searchStr);
+  if (!isPhone && sequence !== null) return <>
+    <SequenceWorkspace active={sequence} search={searchStr} chat={<EvoPlannerSection view="chat" isPhone={false} embedded visible={sequence === 0} />} />
+    <FocusNotification /><Toaster theme="dark" position="top-right" />
+  </>;
   if (section === "evo" || section === "alfred" || section === "ai-workflow")
     return (
       <>
@@ -1166,7 +1173,7 @@ function RootComponent() {
 }
 
 /** Unified Evo Planner: the planner tools and the AI Workflow map share one section, switched by ?view=workflow. */
-function EvoPlannerSection({ view, isPhone }: { view: "chat" | "planner" | "workflow"; isPhone: boolean }) {
+function EvoPlannerSection({ view, isPhone, embedded = false, visible = true }: { view: "chat" | "planner" | "workflow"; isPhone: boolean; embedded?: boolean; visible?: boolean }) {
   useEffect(() => {
     // Old /?section=ai-workflow links land on the unified section's workflow view.
     const params = new URLSearchParams(window.location.search);
@@ -1196,15 +1203,15 @@ function EvoPlannerSection({ view, isPhone }: { view: "chat" | "planner" | "work
       </>
     );
   if (view === "chat")
-    return isPhone ? (
+    return isPhone || embedded ? (
       <>
         {tabs}
-        <EvoChat />
+        <EvoChat visible={visible} />
       </>
     ) : (
       <HomeShell>
         {tabs}
-        <EvoChat />
+        <EvoChat visible={visible} />
       </HomeShell>
     );
   return isPhone ? (
