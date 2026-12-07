@@ -2,7 +2,9 @@
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import React from "react";
 import { CustomizationShowcase } from "./CustomizationShowcase";
-const PROMO_HEADER_LOGO_URL = "/evolution-promo/assets/evolution-os-official.png";
+import { CUSTOMIZATION_DEFAULTS, customizationStyle } from "@/lib/use-theme";
+import "@/styles/card-geometry.css";
+const PROMO_HEADER_LOGO_URL = "/evolution-promo/assets/evolution-os-official-clean.png";
 import { promoSalesCopy, promoFooterGroups } from "./site-footer";
 import { claudePromoAssets as ASSETS } from "./content";
 // Original owner-supplied Extremis artwork; embedded unchanged for a durable preview asset.
@@ -147,7 +149,7 @@ const EvolutionPage = (() => {
   ];
   const VALUES = [
     ["user", "High performers", "For people who approach their work, training, and personal growth with intention."],
-    ["grid", "All-in-one system", "Seven areas of life, brought into one considered interface."],
+    ["grid", "All-in-one system", "Eight areas of life, brought into one considered interface."],
     [
       "crosshair",
       "Personal perspective",
@@ -172,6 +174,17 @@ const EvolutionPage = (() => {
   ];
   const MODULES = [
     {
+      name: "Vision",
+      icon: "crosshair",
+      description: "Your long-term direction, made visible.",
+      detail: "An editable vision board with outcomes, milestones, an annual timeline, and a discipline loop that keeps daily effort tied to where you are heading.",
+      topics: ["Vision board", "Outcomes and milestones", "Annual timeline"],
+      prompt: "Where is all of this heading?",
+      image: null,
+      imageAlt: "Evolution OS Vision screen",
+      missing: "Real Vision screenshot (/vision) needed",
+    },
+    {
       name: "Wealth",
       icon: "trendingUp",
       description: "Net worth, assets, and financial goals.",
@@ -188,8 +201,9 @@ const EvolutionPage = (() => {
       detail: "Keep the day's nutrition in one view, with a fresh start at midnight.",
       topics: ["Daily calories", "Macros", "Meals"],
       prompt: "What does today look like?",
-      image: "assets/mobile-home.jpeg",
-      imageAlt: "Evolution OS daily mobile dashboard showing the seven life systems",
+      image: null,
+      imageAlt: "Evolution OS Nutrition screen",
+      missing: "Real Nutrition screenshot needed (the mobile Home image was removed from this slot)",
     },
     {
       name: "Fitness",
@@ -198,8 +212,9 @@ const EvolutionPage = (() => {
       detail: "Bring your training sessions and personal records into the same picture.",
       topics: ["Workouts", "Personal records", "Weekly sessions"],
       prompt: "What are you working on?",
-      image: "assets/mobile-stats.png",
-      imageAlt: "Evolution OS mobile statistics dashboard showing activity and progress",
+      image: null,
+      imageAlt: "Evolution OS Fitness screen",
+      missing: "Real Fitness screenshot needed (the mobile Stats image was removed from this slot)",
     },
     {
       name: "Journal",
@@ -218,8 +233,9 @@ const EvolutionPage = (() => {
       detail: "A place for the ideas, plans, and insights that deserve your attention.",
       topics: ["Ideas", "Plans", "Insights"],
       prompt: "What is on your mind?",
-      image: "assets/mobile-tasks.png",
-      imageAlt: "Evolution OS mobile tasks and habits screen for organizing plans and ideas",
+      image: null,
+      imageAlt: "Evolution OS Notes screen",
+      missing: "Real Notes screenshot needed (the mobile Tasks image was removed from this slot)",
     },
     {
       name: "Investing",
@@ -271,7 +287,7 @@ const EvolutionPage = (() => {
   const FAQS = [
     [
       "What is Evolution OS?",
-      "Evolution OS is a life operating system built around seven areas: Wealth, Nutrition, Fitness, Journal, Notes, Investing, and Business, alongside a Focus Mode for productive work. This website is a product overview, not the app itself.",
+      "Evolution OS is a life operating system built around eight areas: Vision, Wealth, Nutrition, Fitness, Journal, Notes, Investing, and Business, alongside a Focus Mode for productive work. This website is a product overview, not the app itself.",
     ],
     [
       "Can I use the dashboard on this website?",
@@ -708,7 +724,6 @@ const EvolutionPage = (() => {
                                     display: "block",
                                     width: "min(100%, 640px)",
                                     height: "auto",
-                                    mixBlendMode: "screen",
                                     objectFit: "contain",
                                   },
                                 }),
@@ -1005,7 +1020,7 @@ const EvolutionPage = (() => {
                           }),
                           jsxs("a", {
                             href: resolveAssets("#system"),
-                            "aria-label": "Discover the seven Evolution OS surfaces",
+                            "aria-label": "Discover the eight Evolution OS surfaces",
                             style: {
                               display: resolveAssets("flex"),
                               alignItems: resolveAssets("center"),
@@ -1230,7 +1245,7 @@ const EvolutionPage = (() => {
                                 textWrap: resolveAssets("pretty"),
                               },
                               children:
-                                "From the ideas in your notes to the work in your day. Explore the seven areas at the heart of Evolution OS.",
+                                "From the ideas in your notes to the work in your day. Explore the eight areas at the heart of Evolution OS.",
                             }),
                           ],
                         }),
@@ -1397,7 +1412,14 @@ const EvolutionPage = (() => {
                                     }),
                                   ],
                                 }),
-                                jsx("img", {
+                                !active.image ? jsxs("div", {
+                                  key: active.name,
+                                  role: "img",
+                                  "aria-label": active.missing,
+                                  className: "card-surface card-style-jarvis promo-shot-pending",
+                                  style: { ...customizationStyle(CUSTOMIZATION_DEFAULTS), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "8px", width: "100%", height: "260px", marginTop: "22px", textAlign: "center", padding: "0 24px", fontFamily: "'JetBrains Mono',monospace", fontSize: "12px", textTransform: "uppercase", color: "oklch(0.72 0.018 225)" },
+                                  children: [jsx("span", { style: { color: "oklch(0.82 0.14 205)" }, children: active.name + " / awaiting real capture" }), jsx("span", { children: active.missing })],
+                                }) : jsx("img", {
                                   key: active.name,
                                   src: asset(active.image),
                                   alt: active.imageAlt,

@@ -105,7 +105,7 @@ const faqs = [
   {
     question: "What is Evolution OS?",
     answer:
-      "Evolution OS is a life operating system built around seven areas: Wealth, Nutrition, Fitness, Journal, Notes, Investing, and Business, alongside a Focus Mode for productive work. This website is a product overview, not the app itself.",
+      "Evolution OS is a life operating system built around eight areas: Vision, Wealth, Nutrition, Fitness, Journal, Notes, Investing, and Business, alongside a Focus Mode for productive work. This website is a product overview, not the app itself.",
   },
   {
     question: "Can I use the dashboard on this website?",
