@@ -24,10 +24,10 @@ export function Milestones() {
     visionMonths: prev.visionMonths.map((mo) => (mo.milestoneIds?.includes(id) ? { ...mo, milestoneIds: mo.milestoneIds.filter((x) => x !== id) } : mo)),
   }));
   return (
-    <Card title="Next milestones">
-      <form className="mb-2 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2" onSubmit={(e) => { e.preventDefault(); add(); }}>
-        <Input aria-label="New milestone title" placeholder="New milestone" className="h-9" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <Input aria-label="New milestone date" type="date" className="h-9 w-36" value={date} onChange={(e) => setDate(e.target.value)} />
+    <Card title="Milestones" className="h-full">
+      <form className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] lg:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(e) => { e.preventDefault(); add(); }}>
+        <Input aria-label="New milestone title" placeholder="New milestone" className="h-9 col-span-2 sm:col-span-1 lg:col-span-2" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <Input aria-label="New milestone date" type="date" className="h-9 w-full sm:w-36 lg:w-full" value={date} onChange={(e) => setDate(e.target.value)} />
         <Button type="submit" size="sm" aria-label="Add milestone"><Plus className="h-4 w-4" /></Button>
       </form>
       {list.length === 0 ? <p className="text-sm text-muted-foreground">No milestones yet.</p> : (

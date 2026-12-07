@@ -67,7 +67,7 @@ export function Board() {
   return (
     <Card
       title="Vision board"
-      className={full ? "fixed inset-0 z-50 overflow-auto rounded-none bg-background" : "overflow-hidden"}
+      className={full ? "fixed inset-0 z-50 overflow-auto rounded-none bg-background" : "flex flex-col overflow-hidden lg:flex-1"}
       actions={
         <Button type="button" variant="ghost" size="sm" onClick={() => setFull((f) => !f)} aria-pressed={full}>
           {full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -76,13 +76,13 @@ export function Board() {
       }
     >
       <MountainBackdrop />
-      <div className="relative">
+      <div className="relative flex flex-1 flex-col">
         <form className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2" onSubmit={(e) => { e.preventDefault(); add(); }}>
           <Input aria-label="New board item title" placeholder="Add something you're working toward" value={title} onChange={(e) => setTitle(e.target.value)} className="h-9" />
           <Button type="submit" size="sm"><Plus className="h-4 w-4" /> Add</Button>
         </form>
         {items.length === 0 ? (
-          <div className="flex min-h-40 items-center justify-center rounded-md border border-dashed border-primary/30 text-center text-sm text-muted-foreground">
+          <div className="flex min-h-40 flex-1 items-center justify-center rounded-md border border-dashed border-primary/30 text-center text-sm text-muted-foreground">
             Your board is empty. Add a title above, then a picture, date and focus area.
           </div>
         ) : (

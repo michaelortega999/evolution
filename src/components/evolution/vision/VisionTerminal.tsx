@@ -40,7 +40,7 @@ export function VisionTerminal() {
           <SaveStatus />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className={vis("board")}><Board /></div>
+          <div className={`lg:flex lg:flex-col ${vis("board")}`}><Board /></div>
           <div className={`flex flex-col gap-4 ${vis("time")}`}>
             <TimeEngine />
             <FocusAreas />
