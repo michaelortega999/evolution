@@ -33,3 +33,7 @@ Unpublished branch `sequence-001`, based on approved Workflow 002 commit bb0ca47
 ## Visual follow-up — December 5
 
 Code review found Evo's existing viewport-sized chat grid nested inside the fixed-height sequence panel. Scoped sequence CSS now lets chat fill remaining space beneath its tabs, and prevents the other existing workspace sections from shrinking. This is a layout correction, not a redesign. The browser security policy denied access to the local preview in this session, so the actual signed-in visual result is not verified. The earlier navigation-fixture screenshot is not evidence of product appearance. No upload or deployment performed.
+
+## Sequence 001 navigation design — December 7
+
+Nodes now follow the owner's Sequence 001 artwork: line-art Evo core, Vision peaks and Goals checklist above each node, then the node name, "01 — Think / 02 — Envision / 03 — Execute" and the workspace (Chat with Evo, Vision Board, Goals & Tasks; workspace line hidden below 1024px). Colours come from the existing theme tokens; the active node glows in the primary colour. Vision polish (board/outcome cards fill their rows, Milestones form) is merged in. Checked in a local, account-disconnected preview at 1440px and 820px: node clicks, Alt+Shift+→, URL updates. Evo chat itself still needs a signed-in check. Unpublished.

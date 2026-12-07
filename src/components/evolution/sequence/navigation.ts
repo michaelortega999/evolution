@@ -1,4 +1,10 @@
 export const SEQUENCE = ["Evo Chat", "Vision Board", "Goals & Tasks"] as const;
+/** Sequence 001 node copy: short node name, verb step and the workspace it opens. */
+export const SEQUENCE_STEPS = [
+  { node: "Evo", step: "Think", workspace: "Chat with Evo" },
+  { node: "Vision", step: "Envision", workspace: "Vision Board" },
+  { node: "Goals", step: "Execute", workspace: "Goals & Tasks" },
+] as const;
 export function sequenceIndex(path: string, search: string): number | null {
   const q = new URLSearchParams(search);
   if (path === "/vision" && !q.get("section")) return 1;
