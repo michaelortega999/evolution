@@ -75,7 +75,7 @@ export function FocusAreas() {
           <li key={f.key}>
             <Link to={f.to} search={f.search as never} className="flex items-center justify-between rounded border border-border/60 px-2 py-1 text-xs hover:border-primary">
               <span className="truncate">{f.key}</span>
-              <span className="text-[10px] text-muted-foreground">{count(f.key) || ""}</span>
+              <span className={`text-[10px] tabular-nums ${count(f.key) ? "text-primary" : "text-muted-foreground/60"}`}>{count(f.key)}</span>
             </Link>
           </li>
         ))}

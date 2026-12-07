@@ -17,13 +17,13 @@ export function Outcomes() {
   const { data, mutate } = useVision();
   const patch = (id: string, p: Partial<VisionOutcome>) => mutate((prev) => ({ visionOutcomes: prev.visionOutcomes.map((o) => (o.id === id ? { ...o, ...p } : o)) }));
   return (
-    <Card title="Outcome simulator">
+    <Card title="Outcome simulator" className="h-full">
       <div className="grid gap-3 md:grid-cols-3">
         {KINDS.map((k) => {
           const rows = data.visionOutcomes.filter((o) => o.kind === k.key);
           return (
             <div key={k.key} className="min-w-0">
-              <div className="mb-1 grid grid-cols-[minmax(0,1fr)_auto] items-center">
+              <div className="mb-1 flex items-center gap-1">
                 <div className="min-w-0"><div className="text-xs text-primary">{k.label}</div><div className="truncate text-[10px] text-muted-foreground">{k.hint}</div></div>
                 <Button type="button" variant="ghost" size="sm" aria-label={`Add ${k.label.toLowerCase()} scenario`} onClick={() => mutate((prev) => ({ visionOutcomes: [...prev.visionOutcomes, { id: uid(), kind: k.key }] }))}><Plus className="h-4 w-4" /></Button>
               </div>
