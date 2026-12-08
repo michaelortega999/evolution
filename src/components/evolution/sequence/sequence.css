@@ -33,3 +33,21 @@
    its existing view tabs instead of requesting a second viewport of height. */
 .sequence-panel > *{flex-shrink:0}
 .sequence-panel > .evo-chat{flex:1 1 0%;height:auto;min-height:360px}
+/* Loading screen (Sequence 001 halo). Theme tokens may not be applied yet, so every token has a fallback. */
+.sequence-loader{--seq-glow:var(--evo-primary,#38bdf8);--evo-page:#020711;--evo-muted:#7d8fa6;--evo-text:#e6f2ff;--card-line:rgba(56,189,248,.28);min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;background:radial-gradient(ellipse 70% 50% at 50% 40%,rgba(56,189,248,.08),transparent 70%),#020711;color:var(--evo-text);text-align:center}
+.sequence-loader-card{width:100%;max-width:680px;padding:26px 14px 22px;border:1px solid var(--card-line);border-radius:16px;background:radial-gradient(ellipse 60% 120% at 50% 0%,rgba(56,189,248,.07),transparent 70%),#06101c}
+.sequence-loader-title{margin:0 0 18px;font-size:clamp(17px,2.6vw,22px);letter-spacing:.06em;text-transform:uppercase;color:#93d4ff;font-weight:500}
+.sequence-loader-nodes .sequence-loader-node{flex:1;min-width:0;padding:6px 2px 2px;display:flex;flex-direction:column;align-items:center;color:var(--evo-muted)}
+.sequence-loader-nodes .sequence-loader-node[aria-current=step]{color:var(--evo-text)}
+.sequence-loader-nodes [aria-current=step] .sequence-halo:before{opacity:1;transform:scale(1);animation:sequence-halo 1.8s ease-in-out infinite}
+.sequence-loader-nodes .sequence-icon,.sequence-loader-nodes .sequence-dot,.sequence-loader-nodes .sequence-step{transition-duration:.35s}
+.sequence-loader-nodes small{display:block!important}
+.sequence-loader-purpose{margin:18px auto 0;max-width:460px;min-height:2.6em;font-size:15px;line-height:1.45;color:#c3d5e9}
+.sequence-loader-purpose b{color:#93d4ff;font-weight:600}
+.sequence-loader-heart{max-width:560px;margin:0;font-size:clamp(15px,2.2vw,18px);line-height:1.5;color:#e6f2ff;font-weight:500}
+.sequence-loader-status{margin:0;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#7d8fa6}
+.sequence-loader-actions{display:flex;justify-content:center;gap:20px}
+.sequence-loader-actions button{min-height:44px;padding:0 14px;border:1px solid var(--card-line);border-radius:8px;color:#93d4ff;background:none}
+@media(max-width:520px){.sequence-loader-nodes .sequence-halo{width:60px;height:42px}.sequence-loader-nodes .sequence-icon{width:56px;height:38px}.sequence-loader-nodes:before{top:65px!important}.sequence-loader-nodes .sequence-step{font-size:14px}.sequence-loader-nodes small{font-size:11px}.sequence-loader-nodes .sequence-node-name{font-size:11px}}
+.sequence-loader-status[role=alert]{max-width:420px;text-transform:none;letter-spacing:normal;font-size:14px;line-height:1.5;color:#fca5a5}
+@media(prefers-reduced-motion:reduce){.sequence-loader-nodes [aria-current=step] .sequence-halo:before{animation:none}}

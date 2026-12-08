@@ -1,10 +1,12 @@
 export const SEQUENCE = ["Evo Chat", "Vision Board", "Goals & Tasks"] as const;
 /** Sequence 001 node copy: short node name, verb step and the workspace it opens. */
 export const SEQUENCE_STEPS = [
-  { node: "Evo", step: "Think", workspace: "Chat with Evo" },
-  { node: "Vision", step: "Envision", workspace: "Vision Board" },
-  { node: "Goals", step: "Execute", workspace: "Goals & Tasks" },
+  { node: "Evo", step: "Think", workspace: "Chat with Evo", purpose: "Organize your thoughts and establish direction." },
+  { node: "Vision", step: "Envision", workspace: "Vision Board", purpose: "Visualize the future you're building." },
+  { node: "Goals", step: "Execute", workspace: "Goals & Tasks", purpose: "Translate that vision into measurable action." },
 ] as const;
+/** The heart of Evolution OS in one line, shown on the loading screen every time the app opens. */
+export const SEQUENCE_HEART = "Think with Evo. Envision your future. Execute with goals and tasks.";
 export function sequenceIndex(path: string, search: string): number | null {
   const q = new URLSearchParams(search);
   if (path === "/vision" && !q.get("section")) return 1;
