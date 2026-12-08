@@ -55,6 +55,58 @@
       "sha256": "68320a5f447d03e296ff682cae6cdd8f8963faeb6b57ee0c04f9b755a2e5d1fd",
       "capture_time": "2026-10-05T00:50:37.855462Z",
       "source_base_revision": "d495c3743a3599ed8c6a77d331dd5376518d69b1"
+    },
+    {
+      "filename": "vision-demo.png",
+      "route": "/vision",
+      "caption": "Evolution OS Vision terminal with fictional local-only sample goals and milestones.",
+      "mime_type": "image/png",
+      "dimensions": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "b98a0542615a9578df8743fbea76c12de3759f46258d768c727c9a322e927a76",
+      "capture_time": "2026-12-08T00:19:01.386001Z",
+      "source_base_revision": "706743efea53cfaa27b6358acadeb096203022c1"
+    },
+    {
+      "filename": "nutrition-demo.png",
+      "route": "/nutrition",
+      "caption": "Evolution OS Nutrition dashboard with fictional local-only sample meals and weight entries.",
+      "mime_type": "image/png",
+      "dimensions": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "faddfc0a3ebb44e64358ece151a54a1f2316351994ea0a7497f87ab0e43d638d",
+      "capture_time": "2026-12-08T00:19:01.386001Z",
+      "source_base_revision": "706743efea53cfaa27b6358acadeb096203022c1"
+    },
+    {
+      "filename": "fitness-demo.png",
+      "route": "/fitness",
+      "caption": "Evolution OS Fitness plan with fictional local-only sample workouts.",
+      "mime_type": "image/png",
+      "dimensions": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "a0b62f4aa059d948f91c3998394d0ab487308a216bca8fa276de1c68c62eb0ac",
+      "capture_time": "2026-12-08T00:19:01.386001Z",
+      "source_base_revision": "706743efea53cfaa27b6358acadeb096203022c1"
+    },
+    {
+      "filename": "notes-demo.png",
+      "route": "/calendar (Notes tab)",
+      "caption": "Evolution OS Planning notes with fictional local-only sample notes.",
+      "mime_type": "image/png",
+      "dimensions": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "49815d8cc596ffa3809fc9357717d9822953cbfcea1bc10b8240b7cd4e0258f9",
+      "capture_time": "2026-12-08T00:19:01.386001Z",
+      "source_base_revision": "706743efea53cfaa27b6358acadeb096203022c1"
     }
   ]
 }
