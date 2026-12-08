@@ -1190,7 +1190,12 @@ function EvoPlannerSection({ view, isPhone, embedded = false, visible = true }: 
     }
   }, []);
   const tabs = (
-    <nav className="evo-unified-tabs" aria-label="Evo Planner views">
+    <nav className={"evo-unified-tabs" + (isPhone ? " evo-unified-tabs--phone" : "")} aria-label="Evo Planner views">
+      {isPhone && (
+        <a href="/" className="evo-unified-tabs__home" aria-label="Back to home">
+          <Home size={16} />
+        </a>
+      )}
       <a href="/?section=evo" aria-current={view === "chat" ? "page" : undefined}>
         <MessageSquare size={14} /> Evo
       </a>

@@ -3405,6 +3405,19 @@ html[data-card-style]:not([data-card-style="glass"]):not([data-card-style="class
   background: color-mix(in oklab, var(--primary) 10%, transparent);
 }
 
+/* Phone: a Home button stays at the top, so the keyboard never hides the way out. */
+.evo-unified-tabs--phone {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  gap: 0.4rem;
+  padding: calc(0.6rem + env(safe-area-inset-top, 0px)) 0.6rem 0.6rem;
+  margin-bottom: 0.25rem;
+  background: linear-gradient(180deg, #02060c 75%, #02060c00);
+}
+.evo-unified-tabs--phone a { padding: 0.45rem 0.6rem; letter-spacing: 0.05em; }
+.evo-unified-tabs--phone .evo-unified-tabs__home { flex: none; justify-content: center; width: 2.25rem; padding: 0.45rem 0; color: var(--primary); }
+
 /* ===== Evo personal intelligence workspace ===== */
 .evo-chat { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 12px; height: calc(100dvh - 170px); min-height: 520px; color: var(--foreground); }
 .evo-chat[data-side="false"] { grid-template-columns: minmax(0,1fr); }
