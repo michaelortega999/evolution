@@ -752,3 +752,15 @@ button {
     border-right: 0 !important;
   }
 }
+
+/* Phones: the open module's description drops in directly under its row (accordion). */
+@media (max-width: 767px) {
+  #system .promo-mod-list { display: contents !important; }
+  #system .promo-mod-list > button { order: var(--ord); flex: 1 1 100%; }
+  #system .promo-mod-panel {
+    order: var(--ord);
+    flex: 1 1 100% !important;
+    border-left: 0 !important;
+    border-bottom: 1px solid oklch(0.35 0.019 230 / 0.52);
+  }
+}

@@ -411,9 +411,20 @@ const EvolutionPage = (() => {
           color: i === active ? P : FG,
           border: i === MODULES.length - 1 ? "transparent" : BD,
           chevron: i === active ? "rotate(90deg)" : "none",
-          onClick: () => this.setState({ active: i }),
+          // Phones: rows after the open one move down one slot so the panel sits right under it.
+          ord: i <= active ? i : i + 1,
+          onClick: (e) => {
+            const row = e.currentTarget;
+            const before = row.getBoundingClientRect().top;
+            this.setState({ active: i }, () => {
+              // Keep the tapped row where the finger was when an earlier panel collapses above it.
+              if (!window.matchMedia("(max-width: 767px)").matches) return;
+              const shift = row.getBoundingClientRect().top - before;
+              if (Math.abs(shift) > 1) window.scrollBy(0, shift);
+            });
+          },
         })),
-        active: { ...m, tabId: "mod-tab-" + active, num: "0" + (active + 1), bigIcon: icon(m.icon, 30, 1) },
+        active: { ...m, tabId: "mod-tab-" + active, ord: active + 1, num: "0" + (active + 1), bigIcon: icon(m.icon, 30, 1) },
         ...Object.fromEntries(
           SHOTS.map((s, i) => [
             "desktopOpen" + i,
@@ -1264,6 +1275,7 @@ const EvolutionPage = (() => {
                             jsx("div", {
                               role: "tablist",
                               "aria-label": "Modules",
+                              className: "promo-mod-list",
                               style: {
                                 flex: resolveAssets("1 1 300px"),
                                 display: resolveAssets("flex"),
@@ -1283,6 +1295,7 @@ const EvolutionPage = (() => {
                                       onKeyDown: m2.onKey,
                                       onClick: m2.onClick,
                                       style: {
+                                        "--ord": m2.ord,
                                         display: resolveAssets("grid"),
                                         gridTemplateColumns: resolveAssets("24px 22px minmax(0,1fr) 18px"),
                                         alignItems: resolveAssets("center"),
@@ -1343,7 +1356,9 @@ const EvolutionPage = (() => {
                               role: "tabpanel",
                               id: "mod-panel",
                               "aria-labelledby": active.tabId,
+                              className: "promo-mod-panel",
                               style: {
+                                "--ord": active.ord,
                                 flex: resolveAssets("999 1 460px"),
                                 minWidth: resolveAssets("0"),
                                 borderLeft: resolveAssets("1px solid oklch(0.35 0.019 230 / 0.52)"),
