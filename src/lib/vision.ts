@@ -2,6 +2,9 @@
 // except through the `now` argument, so every value is derived from the device's local date.
 import { localISO } from "./utils";
 import type {
+  Goal,
+  GoalCategory,
+  VisionFocus,
   VisionBoardItem,
   VisionMilestone,
   VisionReflection,
@@ -158,4 +161,24 @@ export function upsertMonth<T extends { id: string; year: number; month: number 
   const cur = records.find((r) => r.id === id);
   if (cur) return records.map((r) => (r.id === id ? { ...r, ...patch } : r));
   return [...records, { id, year, month, ...patch } as T];
+}
+
+/** Goals only have six categories; map each Vision focus area to the closest one. */
+const GOAL_CATEGORY: Record<VisionFocus, GoalCategory> = {
+  Fitness: "Fitness", Nutrition: "Nutrition", Wealth: "Wealth", Investing: "Trading", Trading: "Trading",
+  Business: "Business", Hobby: "Hobby", Travel: "Hobby", Journal: "Hobby", "Personal Goals": "Hobby",
+};
+export const goalCategoryFor = (focus: VisionFocus | undefined): GoalCategory => (focus ? GOAL_CATEGORY[focus] : "Hobby");
+
+/** A new, unfinished goal for a Vision card: same title and target date, tracked as 0-100%. */
+export function goalFromVisionCard(item: Pick<VisionBoardItem, "title" | "focusArea" | "targetDate">, id: string): Goal {
+  return {
+    id, title: item.title.trim().slice(0, 100) || "Vision goal", category: goalCategoryFor(item.focusArea),
+    target: 100, current: 0, unit: "%", deadline: item.targetDate ?? "", completed: false,
+  };
+}
+
+/** Card with a goal id linked first, keeping earlier links and never duplicating one. */
+export function linkGoal<T extends Pick<VisionBoardItem, "goalIds">>(item: T, goalId: string): T {
+  return { ...item, goalIds: [goalId, ...(item.goalIds ?? []).filter((g) => g !== goalId)] };
 }

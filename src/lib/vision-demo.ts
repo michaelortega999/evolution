@@ -1,6 +1,7 @@
 // Public Vision demo: fictional sample data and scripted Evo replies.
 // Pure and in-memory only. Nothing here touches localStorage, the cloud, storage or the AI endpoint.
-import { defaultData, type EvolutionData, type VisionBoardItem, type VisionFocus } from "./evolution-data";
+import { defaultData, type EvoCategory, type EvoTask, type EvolutionData, type VisionBoardItem, type VisionFocus } from "./evolution-data";
+import { goalFromVisionCard, linkGoal } from "./vision";
 import { localISO } from "./utils";
 
 export const DEMO_NAME = "Alex Rivera";
@@ -22,13 +23,22 @@ export function buildVisionDemoData(now = new Date()): EvolutionData {
     ["Cook at home 6 days a week", "Nutrition", 55, "small", "More energy, less spending on takeout."],
     ["Write every morning", "Journal", 80, "small", "Clear head before the day starts."],
   ];
+  const cards: VisionBoardItem[] = board.map(([title, focusArea, offset, size, note], i) => ({
+    id: id("vb", i), title, focusArea, targetDate: day(now, offset), size, note, order: i,
+    createdAt: `${day(now, -30)}T12:00:00.000Z`,
+  }));
+  // Two dreams already became goals with tasks (first task done), so the Goals step has something to show.
+  const goals = [0, 2].map((c) => ({ ...goalFromVisionCard(cards[c], id("goal", c)), current: c === 0 ? 35 : 20 }));
+  const tasks = [0, 2].flatMap((c) => demoTasksFor(cards[c], now, `demo-task-${c}`).map((t, i) => (i === 0 ? { ...t, status: "Done" as const } : t)));
+  const linked = cards.map((c, i) => (i === 0 || i === 2
+    ? { ...linkGoal(c, id("goal", i)), taskIds: tasks.filter((t) => t.id.startsWith(`demo-task-${i}-`)).map((t) => t.id) }
+    : c));
   return {
     ...defaultData,
     profile: { ...defaultData.profile, name: DEMO_NAME, onboarded: true },
-    visionBoard: board.map(([title, focusArea, offset, size, note], i) => ({
-      id: id("vb", i), title, focusArea, targetDate: day(now, offset), size, note, order: i,
-      createdAt: `${day(now, -30)}T12:00:00.000Z`,
-    })),
+    visionBoard: linked,
+    goals,
+    evoTasks: tasks,
     visionMilestones: ([
       ["Run 10K under 55 min", 40, false, "Fitness"],
       ["First 10 paying clients", 70, false, "Business"],
@@ -44,12 +54,61 @@ export function buildVisionDemoData(now = new Date()): EvolutionData {
   };
 }
 
-export type DemoAction = { kind: "add-card"; title: string } | { kind: "show"; tab: "board" | "time" | "timeline" | "outcomes" | "milestones" | "loop" };
+const TASK_CATEGORY: Partial<Record<VisionFocus, EvoCategory>> = {
+  Fitness: "Fitness", Nutrition: "Nutrition", Wealth: "Wealth", Investing: "Investing", Trading: "Investing",
+  Business: "Business", Hobby: "Hobby", Journal: "Journal",
+};
+
+/** Three scripted first steps for a dream, due over the next week. Pre-written, never AI. */
+export function demoTasksFor(card: Pick<VisionBoardItem, "title" | "focusArea">, now: Date, prefix: string): EvoTask[] {
+  const t = card.title.trim();
+  const steps: [string, number, EvoTask["priority"]][] = [
+    [`Write down what "${t}" looks like when it's done`, 0, "High"],
+    [`Block 30 minutes this week for ${t}`, 2, "Medium"],
+    [`Take the first small step toward ${t}`, 5, "Medium"],
+  ];
+  return steps.map(([text, offset, priority], i) => ({
+    id: `${prefix}-${i}`, text, category: TASK_CATEGORY[card.focusArea ?? "Personal Goals"] ?? "Notes",
+    priority, due: day(now, offset), status: "Not Started",
+  }));
+}
+
+/** The three demo steps, in the same order as the real Evo -> Vision -> Goals sequence. */
+export const DEMO_STEPS = [
+  { id: "evo", label: "Evo", title: "Think with Evo", purpose: "Say an idea out loud. Evo turns it into a dream on your board." },
+  { id: "vision", label: "Vision", title: "Envision your future", purpose: "See every dream in one place, with a date and a reason why." },
+  { id: "goals", label: "Goals", title: "Execute with goals and tasks", purpose: "Each dream becomes a goal with small tasks you can finish." },
+] as const;
+export type DemoStep = (typeof DEMO_STEPS)[number]["id"];
+export const demoStepFrom = (v: string | null | undefined): DemoStep => (v === "vision" || v === "goals" ? v : "evo");
+
+/** Step 1 ideas, shown as buttons. */
+export const DEMO_IDEAS = ["I want to learn guitar", "I want to run my first 10K", "I want to start a side business"] as const;
+
+export const DEMO_EVO_GREETING =
+  "Hi, I'm Evo. This is a demo with pre-written answers, and nothing is saved. " +
+  "Tell me one thing you'd love to do. Tap an idea below or type your own, starting with \"I want to\".";
+
+/** Scripted Step 1 reply: turns "I want to ..." into a board card title. */
+export function demoIdeaReply(input: string): DemoReply {
+  const q = input.trim();
+  const m = q.match(/^(?:i\s+(?:want|would like|'d like|wanna)\s+to|i\s+want|my dream is to|add)\s+(.+)$/i);
+  if (!m) return { text: "Try starting with \"I want to\", like \"I want to learn guitar\". I'll turn it into a dream on your board." };
+  const raw = m[1].trim().replace(/[.!?]+$/, "");
+  const title = (raw.charAt(0).toUpperCase() + raw.slice(1)).slice(0, 80);
+  return {
+    text: `Love it. I put "${title}" on your Vision board. Next, give it a reason why, then turn it into a goal with small tasks.`,
+    action: { kind: "add-card", title },
+  };
+}
+
+export type DemoAction = { kind: "add-card"; title: string } | { kind: "make-goal" } | { kind: "show"; tab: "board" | "time" | "timeline" | "outcomes" | "milestones" | "loop" };
 export type DemoReply = { text: string; action?: DemoAction };
 
 /** Starter questions shown as buttons, in beginner order. */
 export const DEMO_STARTERS = [
   "What is this page?",
+  "Turn my newest dream into a goal",
   "Add a dream to my board",
   "How do milestones work?",
   "What should I do first?",
@@ -67,6 +126,11 @@ const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
 export function demoReply(input: string, data: Pick<EvolutionData, "visionBoard" | "visionMilestones">): DemoReply {
   const q = input.toLowerCase().trim();
   if (!q) return { text: "Type a question or tap one of the buttons below." };
+  if (/\b(turn|make|convert)\b/.test(q) && q.includes("goal"))
+    return {
+      text: "Done. I made it a goal and added three small tasks, all linked to the card. Here they are on the Goals step. Tick a task off when it's done.",
+      action: { kind: "make-goal" },
+    };
   const add = q.match(/^(?:add|create|new)\b(?:\s+(?:a|an|the))?\s*(?:dream|card|goal|vision)?\s*(?:to my board|to the board)?\s*[:\-–]?\s*(.*)$/);
   if (add) {
     const raw = add[1]?.trim().replace(/^["']|["']$/g, "");
@@ -76,6 +140,8 @@ export function demoReply(input: string, data: Pick<EvolutionData, "visionBoard"
       action: { kind: "add-card", title },
     };
   }
+  if (has(q, "connect", "linked", "link", "goals and tasks"))
+    return { text: "A dream on your Vision board can link to a goal, and the goal's small tasks link back to the same card. So every task you finish traces back to something you care about." };
   if (has(q, "real", "my data", "save", "saved", "privacy", "private"))
     return { text: "No, this is sample data for a made-up person named Alex. Nothing here is saved or sent anywhere, and refreshing the page resets it. In your own workspace, your board syncs privately to your account, and pictures stay in private storage." };
   if (has(q, "get my own", "sign up", "signup", "price", "cost", "buy", "start my", "account", "subscribe"))

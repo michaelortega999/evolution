@@ -44,8 +44,12 @@ function isThisWeek(iso: string) {
   return d >= start && d <= now;
 }
 
-export function GoalsWorkspace({ section }: { section?: string }) {
-  const { data, mutate } = useEvolutionData();
+type GoalsStore = Pick<ReturnType<typeof useEvolutionData>, "data" | "mutate">;
+
+/** `store` swaps in an in-memory store (the public demo); `demo` hides links out to the real app. */
+export function GoalsWorkspace({ section, store, demo = false }: { section?: string; store?: GoalsStore; demo?: boolean }) {
+  const real = useEvolutionData();
+  const { data, mutate } = store ?? real;
   const goals = data.goals ?? [];
 
   const moduleGoals = useMemo(() => {
@@ -147,7 +151,7 @@ export function GoalsWorkspace({ section }: { section?: string }) {
 
   return (
     <ModuleLayout number="" title="Goals" subtitle="Track what matters" icon={Target}>
-      <div className="flex gap-2">
+      {!demo && <div className="flex gap-2">
         <Link
           to="/goals"
           search={{ section: "goals" }}
@@ -162,8 +166,8 @@ export function GoalsWorkspace({ section }: { section?: string }) {
         >
           Goals Planner
         </Link>
-      </div>
-      {section === "planner" ? (
+      </div>}
+      {section === "planner" && !demo ? (
         <GoalsPlanner />
       ) : (
         <>
