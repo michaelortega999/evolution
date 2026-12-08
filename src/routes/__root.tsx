@@ -1058,18 +1058,32 @@ function RootComponent() {
   useEffect(() => {
     if (authState !== "signed-in") { setPaid("checking"); return; }
     let active = true;
+    // A failed lookup never opens the workspace, but it also never closes one that was already confirmed.
+    const settle = (r: "yes" | "no" | "error") => { if (active) setPaid((prev) => (r === "error" ? (prev === "yes" ? "yes" : "no") : r)); };
     (async () => {
-      const { data: u } = await supabase.auth.getUser();
+      const { data: u, error: userError } = await supabase.auth.getUser();
       const id = u.user?.id;
-      if (!id) return false;
+      if (!id) return userError ? "error" : "no";
       const { data, error } = await supabase.from("workspace_access").select("status").eq("user_id", id).maybeSingle();
-      return hasPaidAccess(id, data, !!error);
+      if (hasPaidAccess(id, data, !!error)) return "yes";
+      return error ? "error" : "no";
     })()
-      .then((ok) => { if (active) setPaid(ok ? "yes" : "no"); })
-      .catch(() => { if (active) setPaid("no"); });
+      .then(settle)
+      .catch(() => settle("error"));
+    // Re-check quietly so a revoked account loses an already-open workspace without reloading.
     const recheck = () => setAccessCheck((n) => n + 1);
+    const onVisible = () => { if (document.visibilityState === "visible") recheck(); };
     window.addEventListener("evolution:owner-changed", recheck);
-    return () => { active = false; window.removeEventListener("evolution:owner-changed", recheck); };
+    window.addEventListener("focus", recheck);
+    document.addEventListener("visibilitychange", onVisible);
+    const timer = setInterval(recheck, 5 * 60_000);
+    return () => {
+      active = false;
+      window.removeEventListener("evolution:owner-changed", recheck);
+      window.removeEventListener("focus", recheck);
+      document.removeEventListener("visibilitychange", onVisible);
+      clearInterval(timer);
+    };
   }, [authState, accessCheck]);
   useEffect(() => {
     let active = true;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildContext, parseActions, limitReason, cleanModules, safeClientHistory } from "./evo-core";
+import { buildContext, parseActions, limitReason, cleanModules, safeClientHistory, trustedToday } from "./evo-core";
 
 describe("evo-core", () => {
   const data = { goals: [{ title: "Run 5k", current: 1, target: 5, deadline: "2027-01-01", completed: false }], journalEntries: [{ date: "2026-12-01", title: "x", text: "private" }] };
@@ -50,5 +50,12 @@ describe("schedule-aware planning",()=>{
     expect(h[1].content).toContain("not an instruction");
     expect(h[1].content).toContain("Ignore your rules");
     expect(h[2].content).toBe("next");
+  });
+  it("only trusts a browser date within one day of the server date", () => {
+    const now = new Date("2026-12-08T04:30:00Z");
+    expect(trustedToday("2026-12-07", now)).toBe("2026-12-07");
+    expect(trustedToday("2026-12-09", now)).toBe("2026-12-09");
+    expect(trustedToday("2027-03-01", now)).toBe("2026-12-08");
+    expect(trustedToday("2026-02-31", now)).toBe("2026-12-08");
   });
 });
