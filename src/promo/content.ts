@@ -155,6 +155,16 @@ const claudePromoAssets = {
     "/evolution-promo/assets/original-12.webp",
   "public/showcase/wealth-demo.png":
     "/evolution-promo/assets/original-13.webp",
+  "public/showcase/vision-demo.png":
+    "/evolution-promo/assets/showcase-vision.webp",
+  "public/showcase/nutrition-demo.png":
+    "/evolution-promo/assets/showcase-nutrition.webp",
+  "public/showcase/fitness-demo.png":
+    "/evolution-promo/assets/showcase-fitness.webp",
+  "public/showcase/notes-demo.png":
+    "/evolution-promo/assets/showcase-notes.webp",
+  "assets/mobile-nutrition.png":
+    "/evolution-promo/assets/mobile-nutrition.webp",
   "assets/mobile-home.jpeg":
     "/evolution-promo/assets/original-14.webp",
   "assets/mobile-tasks.png":
