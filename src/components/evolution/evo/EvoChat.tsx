@@ -143,6 +143,9 @@ export function EvoChat({ visible: isVisible = true }: { visible?: boolean }) {
     const t = text.trim().slice(0, 8000);
     if (!t || status !== "idle") return;
     setInput("");
+    // Ticks "Chat with Evo once" on the first-week checklist (only the first time).
+    if (!data.profile.firstWeek?.evoChattedAt)
+      mutate((p) => ({ profile: { ...p.profile, firstWeek: { ...p.profile.firstWeek, evoChattedAt: new Date().toISOString() } } }));
     if (temporary) {
       const next = [...msgs, { id: uid(), role: "user" as const, content: t }];
       setMsgs(next); await stream(null, next); return;

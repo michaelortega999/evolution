@@ -3538,3 +3538,15 @@ html[data-card-style]:not([data-card-style="glass"]):not([data-card-style="class
   .vision-demo-steps__node { width: 26px; height: 26px; }
   .vision-demo { padding-bottom: calc(min(52dvh, 460px) + 24px); }
 }
+
+/* First-week checklist on the home dashboard. */
+.first-week { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.first-week__bar { margin-top: 12px; height: 4px; border-radius: 2px; background: rgba(56,189,248,.14); overflow: hidden; }
+.first-week__bar span { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #4ade80); box-shadow: 0 0 10px rgba(56,189,248,.6); transition: width .4s ease; }
+.first-week__step { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border: 1px solid rgba(56,189,248,.22); background: rgba(2,10,20,.55); color: #cbd5e1; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.first-week__step:hover { border-color: rgba(56,189,248,.55); background: rgba(56,189,248,.08); }
+.first-week__step b { display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; }
+.first-week__step small { display: block; font-size: 11px; color: #94a3b8; }
+.first-week__step[data-done="true"] b { color: #94a3b8; text-decoration: line-through; }
+.first-week__node { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(56,189,248,.55); color: #7dd3fc; font-size: 12px; }
+.first-week__step[data-done="true"] .first-week__node { border-color: #4ade80; color: #4ade80; background: rgba(74,222,128,.1); }

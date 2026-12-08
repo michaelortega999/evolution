@@ -227,6 +227,8 @@ export interface Profile {
   commitment: [string, string, string];
   onboarded: boolean;
   hologram: "bonsai" | "brain" | "earth" | "jarvis";
+  /** First-week checklist: when the user first messaged Evo, and when they hid the checklist. */
+  firstWeek?: { evoChattedAt?: string; dismissedAt?: string };
 }
 
 export interface TodoItem {
