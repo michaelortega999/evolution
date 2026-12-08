@@ -335,6 +335,7 @@ export function EvoChat({ visible: isVisible = true }: { visible?: boolean }) {
             ? <button type="button" className="evo-send" aria-label="Stop" onClick={() => abortRef.current?.abort()}><Square size={15} /></button>
             : <button type="submit" className="evo-send" aria-label="Send" disabled={!input.trim()}><Send size={15} /></button>}
         </form>
+        <p className="evo-free-note">Evo is included. Chatting never uses credits.</p>
       </section>
 
       {ctxOpen && (

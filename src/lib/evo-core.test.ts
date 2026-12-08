@@ -18,9 +18,10 @@ describe("evo-core", () => {
   it("enforces per-user and global limits", () => {
     const l = { per_user_daily_requests: 2, daily_token_limit: 100, monthly_token_limit: 1000 };
     expect(limitReason(l, 1, 0, 0)).toBeNull();
-    expect(limitReason(l, 2, 0, 0)).toMatch(/fair-use/);
-    expect(limitReason(l, 0, 100, 0)).toMatch(/paused/);
-    expect(limitReason(l, 0, 0, 1000)).toMatch(/paused/);
+    expect(limitReason(l, 2, 0, 0)).toMatch(/resting until tomorrow/);
+    expect(limitReason(l, 0, 100, 0)).toMatch(/short break/);
+    expect(limitReason(l, 0, 0, 1000)).toMatch(/short break/);
+    for (const m of [limitReason(l, 2, 0, 0), limitReason(l, 0, 100, 0)]) expect(m).toMatch(/Nothing is ever charged/);
   });
 });
 
