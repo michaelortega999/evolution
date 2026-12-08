@@ -79,8 +79,8 @@ export const Route = createFileRoute("/api/evo-chat")({
         ]);
         const p = prefs ?? { preferred_name: null, response_length: "balanced", style: "calm", memory_enabled: true };
         const memories = p.memory_enabled ? (mems || []).map((m) => m.content) : [];
-        const context = core.buildContext(ud?.data, core.cleanModules(body.modules), body.today);
-        const instructions = core.systemPrompt(p, memories, context, body.today);
+        const context = core.buildContext(ud?.data, core.cleanModules(body.modules), core.trustedToday(body.today));
+        const instructions = core.systemPrompt(p, memories, context, core.trustedToday(body.today));
 
         const { streamResponse, GatewayError } = await import("@lovable.dev/ai-gateway");
         const started = Date.now();
