@@ -190,8 +190,9 @@ const EvolutionPage = (() => {
       prompt: "Where is all of this heading?",
       image: "public/showcase/vision-demo.png",
       imageAlt: "Evolution OS Vision terminal with fictional sample vision board goals, a time engine, upcoming milestones and focus-area counts",
-      // Separate button so "See the dashboard" keeps its place in the sequence.
-      demo: { href: "/?section=demo", label: "Try the Vision demo" },
+      // "See the dashboard" opens the Vision step of the demo; the separate button starts the full walkthrough.
+      dashboard: { href: "/?section=demo&step=vision", label: "See the dashboard" },
+      demo: { href: "/?section=demo", label: "Try the full demo" },
     },
     {
       name: "Wealth",
@@ -1512,7 +1513,12 @@ const EvolutionPage = (() => {
                                       children: active.prompt,
                                     }),
                                     jsxs("a", {
-                                      href: resolveAssets("#system"),
+                                      // Matching demo when one exists, otherwise the signup page.
+                                      href: active.dashboard ? active.dashboard.href : "/?section=account",
+                                      target: "_top",
+                                      "aria-label": active.dashboard
+                                        ? "See the " + active.name + " dashboard (demo with sample data)"
+                                        : "Create an account to see the " + active.name + " dashboard",
                                       style: {
                                         display: resolveAssets("inline-flex"),
                                         alignItems: resolveAssets("center"),
@@ -1524,7 +1530,7 @@ const EvolutionPage = (() => {
                                       },
                                       className: "ported-hover-22",
                                       children: [
-                                        "See the dashboard ",
+                                        active.dashboard ? "See the dashboard " : "Get the " + active.name + " dashboard ",
                                         jsxs("svg", {
                                           width: "16",
                                           height: "16",
@@ -1546,12 +1552,13 @@ const EvolutionPage = (() => {
                                 active.demo
                                   ? jsxs("a", {
                                       href: active.demo.href,
+                                      target: "_top",
                                       className: "promo-demo-btn",
                                       "aria-label": active.demo.label + " (demo with sample data, nothing is saved)",
                                       children: [
                                         jsx("span", { className: "promo-demo-tag", children: "Demo" }),
                                         jsx("span", { children: active.demo.label }),
-                                        jsx("span", { className: "promo-demo-note", children: "Sample data \u00b7 chat with Evo" }),
+                                        jsx("span", { className: "promo-demo-note", children: "Evo \u2192 Vision \u2192 Goals \u00b7 sample data" }),
                                       ],
                                     })
                                   : null,
