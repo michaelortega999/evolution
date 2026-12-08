@@ -1,4 +1,5 @@
 import { HomeLayouts } from "@/components/evolution/HomeLayouts";
+import { OwnerAccessPanel } from "@/components/evolution/OwnerAccessPanel";
 import { resolvePalette } from "@/lib/theme-palette";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import {
@@ -169,6 +170,7 @@ function SettingsPage() {
     "preferences language time zone theme accent",
     "integrations bank connection google calendar notion tradingview strava ai services",
     "data management export clear reset backup history import",
+    "workspace access paid customers grant revoke purchase",
     "notifications reminders alerts",
     "card appearance customize design",
     "focus timer short long break durations rounds",
@@ -504,6 +506,7 @@ function SettingsPage() {
                 ))}
               </GlassPanel>
             )}
+            {show("settings", "workspace access paid customers grant revoke purchase") && <OwnerAccessPanel />}
             {show("settings", "data management export clear reset backup history import") && (
               <GlassPanel title="Data Management" id="es-data" className="es-data">
                 <button className="es-action" disabled={loading} onClick={exportData}>

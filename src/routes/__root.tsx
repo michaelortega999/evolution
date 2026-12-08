@@ -3,6 +3,8 @@ import { sequenceIndex } from "@/components/evolution/sequence/navigation";
 import { ProductLanding } from "@/components/evolution/ProductLanding";
 import { VisionDemo } from "@/components/evolution/vision/VisionDemo";
 import { SequenceLoader, useIntroHold } from "@/components/evolution/sequence/SequenceLoader";
+import { AccessRequired } from "@/components/evolution/AccessRequired";
+import { hasPaidAccess } from "@/lib/workspace-access";
 import { AuthPanel } from "./auth";
 import { useState as useWFState, useEffect as useWFEffect } from "react";
 import type { CSSProperties as WFCSSProperties } from "react";
@@ -1050,6 +1052,25 @@ function RootComponent() {
   const publicScreen = pathname === "/auth" || ["access", "account", "privacy", "terms", "cookies", "demo"].includes(section ?? "");
   useTheme(authState === "signed-in" && !publicScreen);
   const introHold = useIntroHold();
+  // Paid workspace access (owner always; others need an active workspace_access row). Fails closed.
+  const [paid, setPaid] = useState<"checking" | "yes" | "no">("checking");
+  const [accessCheck, setAccessCheck] = useState(0);
+  useEffect(() => {
+    if (authState !== "signed-in") { setPaid("checking"); return; }
+    let active = true;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const id = u.user?.id;
+      if (!id) return false;
+      const { data, error } = await supabase.from("workspace_access").select("status").eq("user_id", id).maybeSingle();
+      return hasPaidAccess(id, data, !!error);
+    })()
+      .then((ok) => { if (active) setPaid(ok ? "yes" : "no"); })
+      .catch(() => { if (active) setPaid("no"); });
+    const recheck = () => setAccessCheck((n) => n + 1);
+    window.addEventListener("evolution:owner-changed", recheck);
+    return () => { active = false; window.removeEventListener("evolution:owner-changed", recheck); };
+  }, [authState, accessCheck]);
   useEffect(() => {
     let active = true;
     let generation = 0;
@@ -1136,6 +1157,8 @@ function RootComponent() {
         )}
       </SequenceLoader>
     );
+  if (paid === "checking") return <SequenceLoader status="Checking your access…" />;
+  if (paid === "no") return <><AccessRequired onCheckAgain={() => { setPaid("checking"); setAccessCheck((n) => n + 1); }} /><Toaster theme="dark" position="top-right" /></>;
   if (pathname.startsWith("/evolution-mobile/"))
     return <div role="alert">Mobile asset unavailable. Open the Dashboard from the main app.</div>;
   const sequence = sequenceIndex(pathname, searchStr);
