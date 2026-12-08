@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ImagePlus, Maximize2, Minimize2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Maximize2, Minimize2, Plus, Target, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { uid, type VisionBoardItem, type VisionTileSize } from "@/lib/evolution-data";
-import { moveBoardItem, sortBoard } from "@/lib/vision";
+import { goalFromVisionCard, linkGoal, moveBoardItem, sortBoard } from "@/lib/vision";
 import { checkVisionImage, deleteVisionImage, uploadVisionImage } from "@/lib/vision-images";
 import { AutoText, Card, FocusSelect, RecordLink, RecordSelect, dayLabel, useSignedImage, useVision } from "./shared";
 
@@ -46,6 +46,19 @@ export function Board() {
 
   const patch = (id: string, p: Partial<VisionBoardItem>) =>
     mutate((prev) => ({ visionBoard: prev.visionBoard.map((x) => (x.id === id ? { ...x, ...p } : x)) }));
+  // One tap: a new goal with the card's title and date, linked back through goalIds (one update).
+  const toGoal = (item: VisionBoardItem) => {
+    const goalId = uid();
+    mutate((prev) => {
+      const card = prev.visionBoard.find((x) => x.id === item.id);
+      if (!card || card.goalIds?.some((g) => prev.goals.some((x) => x.id === g))) return {};
+      return {
+        goals: [...prev.goals, goalFromVisionCard(card, goalId)],
+        visionBoard: prev.visionBoard.map((x) => (x.id === item.id ? linkGoal(x, goalId) : x)),
+      };
+    });
+    toast.success(demo ? `Goal created for "${item.title}" (demo, not saved).` : `Goal created for "${item.title}".`);
+  };
   const move = (id: string, to: number) => mutate((prev) => ({ visionBoard: moveBoardItem(prev.visionBoard, id, to) }));
   const add = () => {
     const t = title.trim();
@@ -97,7 +110,7 @@ export function Board() {
                 onDragEnd={() => setDragId(null)}
                 className={`${SIZE_CLASS[item.size ?? "small"]} ${dragId === item.id ? "opacity-50" : ""}`}
               >
-                <Tile item={item} index={i} count={items.length} onPatch={(p) => patch(item.id, p)} onMove={(to) => move(item.id, to)} onRemove={() => remove(item)} />
+                <Tile item={item} index={i} count={items.length} hasGoal={!!item.goalIds?.some((g) => data.goals.some((x) => x.id === g))} onGoal={() => toGoal(item)} onPatch={(p) => patch(item.id, p)} onMove={(to) => move(item.id, to)} onRemove={() => remove(item)} />
               </li>
             ))}
           </ul>
@@ -108,8 +121,8 @@ export function Board() {
   );
 }
 
-function Tile({ item, index, count, onPatch, onMove, onRemove }: {
-  item: VisionBoardItem; index: number; count: number;
+function Tile({ item, index, count, hasGoal, onGoal, onPatch, onMove, onRemove }: {
+  item: VisionBoardItem; index: number; count: number; hasGoal: boolean; onGoal: () => void;
   onPatch: (p: Partial<VisionBoardItem>) => void; onMove: (to: number) => void; onRemove: () => void;
 }) {
   const { userId, demo } = useVision();
@@ -160,6 +173,11 @@ function Tile({ item, index, count, onPatch, onMove, onRemove }: {
         <RecordSelect kind="event" label={`Linked event for ${item.title}`} value={item.calendarEventIds?.[0]} onChange={(v) => onPatch({ calendarEventIds: v ? [v] : undefined })} />
           </div>
         </details>
+        {!hasGoal && (
+          <Button type="button" variant="outline" size="sm" className="h-8 self-start gap-1.5 text-xs" aria-label={`Turn ${item.title} into a goal`} onClick={onGoal}>
+            <Target className="h-3.5 w-3.5" /> Turn into goal
+          </Button>
+        )}
         <div className="flex flex-wrap gap-x-3 gap-y-1">
           {item.targetDate && <span className="text-[11px] text-muted-foreground">{dayLabel(item.targetDate)}</span>}
           <RecordLink kind="goal" id={item.goalIds?.[0]} />
