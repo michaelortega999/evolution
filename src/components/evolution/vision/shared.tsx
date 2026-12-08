@@ -99,7 +99,7 @@ export function AutoText({ value, onSave, label, placeholder, multiline, classNa
 
 export function SaveStatus() {
   const demo = useContext(VisionCtx)?.demo;
-  if (demo) return <span role="status" className="text-[11px] text-amber-300">Demo · sample data · nothing is saved</span>;
+  if (demo) return <span role="status" className="text-[11px] text-amber-300">Demo · not saved</span>;
   return <AccountSaveStatus />;
 }
 
