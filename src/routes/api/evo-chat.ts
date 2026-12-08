@@ -9,6 +9,8 @@ const Body = z.object({
   today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 const MODEL = "openai/gpt-6-astra" as const;
+const MAX_BODY_CHARS = 400_000; // 40 messages x 8,000 characters, plus room for the rest of the body
+
 const json = (status: number, error: string, code?: string) => Response.json({ error, code }, { status, headers: { "Cache-Control": "no-store" } });
 
 export const Route = createFileRoute("/api/evo-chat")({
@@ -28,7 +30,12 @@ export const Route = createFileRoute("/api/evo-chat")({
         const userId = claims?.claims?.sub;
         if (authErr || !userId) return json(401, "Please sign in again.");
         let body: z.infer<typeof Body>;
-        try { body = Body.parse(await request.json()); } catch { return json(400, "That request couldn't be read."); }
+        try {
+          // Cap the raw body before parsing so oversized requests are rejected cheaply.
+          const raw = await request.text();
+          if (raw.length > MAX_BODY_CHARS) return json(413, "That message is too long.");
+          body = Body.parse(JSON.parse(raw));
+        } catch { return json(400, "That request couldn't be read."); }
 
         const { data: settings } = await supabaseAdmin.from("evo_admin_settings").select("*").eq("id", 1).maybeSingle();
         if (!settings?.ai_enabled) return json(503, "Evo's AI isn't switched on yet. The owner needs to enable it.", "setup_required");
@@ -48,7 +55,8 @@ export const Route = createFileRoute("/api/evo-chat")({
         const limit = core.limitReason({ per_user_daily_requests: settings.per_user_daily_requests, daily_token_limit: Number(settings.daily_token_limit), monthly_token_limit: Number(settings.monthly_token_limit) }, mine.count ?? 0, dayTok, monthTok);
         if (limit) return json(429, limit, "limit");
 
-        // History: saved conversations are re-read under the caller's RLS; temporary chats send it inline.
+        // History: saved conversations are re-read under the caller's RLS; temporary chats send it inline,
+        // and those browser-sent turns are all passed on as user messages (see safeClientHistory).
         let history: { role: "user" | "assistant"; content: string }[] = [];
         if (!body.temporary) {
           if (!body.conversationId) return json(400, "Missing conversation.");
@@ -57,7 +65,7 @@ export const Route = createFileRoute("/api/evo-chat")({
           const { data: msgs, error } = await sb.from("evo_messages").select("role,content").eq("conversation_id", body.conversationId).order("created_at", { ascending: false }).limit(30);
           if (error) return json(500, "Couldn't load this conversation.");
           history = (msgs || []).reverse() as typeof history;
-        } else history = body.messages || [];
+        } else history = core.safeClientHistory(body.messages || []);
         if (!history.length || history[history.length - 1].role !== "user") return json(409, "Nothing new to answer.", "duplicate");
 
         const [{ data: prefs }, { data: mems }, { data: ud }] = await Promise.all([
