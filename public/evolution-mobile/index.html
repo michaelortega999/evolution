@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#04080d" />
     <script src="./support.js"></script>
     <script src="./inv-ledger.js"></script>
+    <script src="./live-date.js"></script>
     <style>
       /* Appearance affects live card surfaces, never the full-page art or controls. */
       .card-surface{position:relative;isolation:isolate;background:linear-gradient(145deg,#041725,#010810);border:1px solid #3187ac;color:#def6ff}
@@ -15074,7 +15075,7 @@
             nutIsInsights: n.tab === "INSIGHTS",
             nutIsGoals: n.tab === "GOALS",
             nutKcal: num(tot.kcal),
-            nutKcalGoalText: "of " + num(g.kcal) + " kcal",
+            nutKcalGoalText: tot.kcal ? "of " + num(g.kcal) + " kcal" : "none logged today",
             nutRing: ring(g.kcal ? tot.kcal / g.kcal : 0, "#35c6ff"),
             nutRemaining: num(Math.abs(remaining)),
             nutRemainingLabel: remaining >= 0 ? "kcal remaining" : "kcal over target",
