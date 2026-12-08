@@ -740,3 +740,15 @@ button {
 
 /* Blend the complete stacking context so the unchanged black-backed logo reaches the hero backdrop. */
 .evolution-hero-copy{mix-blend-mode:screen}
+
+/* Phones: module screenshots bleed to the card edges (card has 20px side padding). */
+@media (max-width: 767px) {
+  #system img.promo-module-shot {
+    width: calc(100% + 40px) !important;
+    max-width: none;
+    margin-left: -20px;
+    margin-right: -20px;
+    border-left: 0 !important;
+    border-right: 0 !important;
+  }
+}

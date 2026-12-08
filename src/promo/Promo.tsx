@@ -1427,6 +1427,7 @@ const EvolutionPage = (() => {
                                   key: active.name,
                                   src: asset(active.image),
                                   alt: active.imageAlt,
+                                  className: "promo-module-shot",
                                   width: 1440,
                                   height: 1000,
                                   style: {
