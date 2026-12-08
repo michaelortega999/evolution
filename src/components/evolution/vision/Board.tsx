@@ -31,7 +31,7 @@ export function MountainBackdrop() {
 }
 
 export function Board() {
-  const { data, mutate, userId } = useVision();
+  const { data, mutate, userId, demo } = useVision();
   const [full, setFull] = useState(false);
   const [title, setTitle] = useState("");
   const [dragId, setDragId] = useState<string | null>(null);
@@ -102,7 +102,7 @@ export function Board() {
             ))}
           </ul>
         )}
-        {!userId && <p className="mt-2 text-[11px] text-muted-foreground">Sign in to add pictures.</p>}
+        {!userId && <p className="mt-2 text-[11px] text-muted-foreground">{demo ? "Pictures are turned off in the demo." : "Sign in to add pictures."}</p>}
       </div>
     </Card>
   );
@@ -112,7 +112,7 @@ function Tile({ item, index, count, onPatch, onMove, onRemove }: {
   item: VisionBoardItem; index: number; count: number;
   onPatch: (p: Partial<VisionBoardItem>) => void; onMove: (to: number) => void; onRemove: () => void;
 }) {
-  const { userId } = useVision();
+  const { userId, demo } = useVision();
   const img = useSignedImage(item.imagePath, userId);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -121,6 +121,7 @@ function Tile({ item, index, count, onPatch, onMove, onRemove }: {
     if (!f) return;
     const problem = checkVisionImage(f);
     if (problem) return toast.error(problem);
+    if (demo) return toast.info("Pictures are turned off in the demo.");
     if (!userId) return toast.error("Sign in to add pictures.");
     setBusy(true);
     try {

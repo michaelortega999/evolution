@@ -190,6 +190,8 @@ const EvolutionPage = (() => {
       prompt: "Where is all of this heading?",
       image: "public/showcase/vision-demo.png",
       imageAlt: "Evolution OS Vision terminal with fictional sample vision board goals, a time engine, upcoming milestones and focus-area counts",
+      // Separate button so "See the dashboard" keeps its place in the sequence.
+      demo: { href: "/?section=demo", label: "Try the Vision demo" },
     },
     {
       name: "Wealth",
@@ -1541,6 +1543,18 @@ const EvolutionPage = (() => {
                                     }),
                                   ],
                                 }),
+                                active.demo
+                                  ? jsxs("a", {
+                                      href: active.demo.href,
+                                      className: "promo-demo-btn",
+                                      "aria-label": active.demo.label + " (demo with sample data, nothing is saved)",
+                                      children: [
+                                        jsx("span", { className: "promo-demo-tag", children: "Demo" }),
+                                        jsx("span", { children: active.demo.label }),
+                                        jsx("span", { className: "promo-demo-note", children: "Sample data \u00b7 chat with Evo" }),
+                                      ],
+                                    })
+                                  : null,
                               ],
                             }),
                           ],

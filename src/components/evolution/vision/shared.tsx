@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 export type Store = ReturnType<typeof useEvolutionData>;
-export const VisionCtx = createContext<(Store & { userId: string | null }) | null>(null);
+export const VisionCtx = createContext<(Store & { userId: string | null; demo?: boolean }) | null>(null);
 export const useVision = () => useContext(VisionCtx)!;
 
 export const field = "h-9 w-full min-w-0 rounded-md border border-border bg-background/60 px-2 text-sm";
@@ -98,6 +98,12 @@ export function AutoText({ value, onSave, label, placeholder, multiline, classNa
 }
 
 export function SaveStatus() {
+  const demo = useContext(VisionCtx)?.demo;
+  if (demo) return <span role="status" className="text-[11px] text-amber-300">Demo · sample data · nothing is saved</span>;
+  return <AccountSaveStatus />;
+}
+
+function AccountSaveStatus() {
   const cloud = useCloudStatus();
   const pending = usePendingCount();
   // After a field commits, keep "Saving…" until the cloud reports a fresh outcome (synced, error, …).
@@ -120,7 +126,7 @@ export function SaveStatus() {
 
 /** Link to the real record's page, or a note when it was removed. */
 export function RecordLink({ kind, id }: { kind: "goal" | "task" | "event"; id?: string }) {
-  const { data } = useVision();
+  const { data, demo } = useVision();
   if (!id) return null;
   const rec = kind === "goal" ? data.goals.find((g) => g.id === id)
     : kind === "task" ? data.evoTasks.find((t) => t.id === id)
@@ -129,6 +135,7 @@ export function RecordLink({ kind, id }: { kind: "goal" | "task" | "event"; id?:
   if (!rec) return <span className="text-[11px] text-muted-foreground">{label} link removed</span>;
   const name = "title" in rec ? rec.title : (rec as { text: string }).text;
   const to = kind === "goal" ? "/goals" : kind === "task" ? "/notes" : "/calendar";
+  if (demo) return <span className="text-[11px] text-primary">{label}: {name}</span>;
   return <Link to={to} className="text-[11px] text-primary hover:underline">{label}: {name}</Link>;
 }
 

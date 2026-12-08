@@ -1,6 +1,7 @@
 import { SequenceWorkspace } from "@/components/evolution/sequence/SequenceWorkspace";
 import { sequenceIndex } from "@/components/evolution/sequence/navigation";
 import { ProductLanding } from "@/components/evolution/ProductLanding";
+import { VisionDemo } from "@/components/evolution/vision/VisionDemo";
 import { AuthPanel } from "./auth";
 import { useState as useWFState, useEffect as useWFEffect } from "react";
 import type { CSSProperties as WFCSSProperties } from "react";
@@ -1045,7 +1046,7 @@ function RootComponent() {
   const hash = useRouterState({ select: (s) => s.location.hash });
   const section = requestedSection === "access" && /^#?access-/.test(hash) ? "account" : requestedSection;
   const [authState, setAuthState] = useState<"loading" | "signed-in" | "signed-out" | "error">("loading");
-  const publicScreen = pathname === "/auth" || ["access", "account", "privacy", "terms", "cookies"].includes(section ?? "");
+  const publicScreen = pathname === "/auth" || ["access", "account", "privacy", "terms", "cookies", "demo"].includes(section ?? "");
   useTheme(authState === "signed-in" && !publicScreen);
   useEffect(() => {
     let active = true;
@@ -1080,9 +1081,17 @@ function RootComponent() {
     };
   }, []);
   useEffect(() => {
-    if (pathname !== "/auth" && section !== "access" && section !== "account" && section !== "privacy" && section !== "terms" && section !== "cookies" && authState === "signed-out") window.location.replace("/auth");
+    if (pathname !== "/auth" && section !== "access" && section !== "account" && section !== "privacy" && section !== "terms" && section !== "cookies" && section !== "demo" && authState === "signed-out") window.location.replace("/auth");
   }, [pathname, authState, section]);
   if (section === "access" && pathname !== "/auth") return <ProductLanding />;
+  // Public Vision demo: in-memory sample data and scripted Evo replies only (no account data, no AI, no saves).
+  if (section === "demo" && pathname !== "/auth")
+    return (
+      <>
+        <VisionDemo />
+        <Toaster theme="dark" position="top-right" />
+      </>
+    );
   if (section === "account" && pathname !== "/auth")
     return (
       <>

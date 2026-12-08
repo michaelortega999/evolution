@@ -5,7 +5,7 @@ import { Board } from "./Board";
 import { DisciplineLoop } from "./DisciplineLoop";
 import { Milestones } from "./Milestones";
 import { Outcomes } from "./Outcomes";
-import { SaveStatus, VisionCtx, useUserId } from "./shared";
+import { SaveStatus, VisionCtx, useUserId, type Store } from "./shared";
 import { FocusAreas, TimeEngine } from "./TimeEngine";
 
 const TABS = [
@@ -16,16 +16,25 @@ const TABS = [
   { key: "milestones", label: "Milestones" },
   { key: "loop", label: "Loop" },
 ] as const;
-type Tab = (typeof TABS)[number]["key"];
+export type VisionTab = (typeof TABS)[number]["key"];
+type Tab = VisionTab;
 
-export function VisionTerminal() {
-  const store = useEvolutionData();
-  const userId = useUserId();
-  const [tab, setTab] = useState<Tab>("board");
+/**
+ * `demo` swaps in an in-memory store for the public demo: no user id, no uploads, nothing saved.
+ * `tab`/`onTabChange` let a parent (the demo's Evo guide) pick the section shown below lg.
+ */
+export function VisionTerminal({ demo, tab: tabProp, onTabChange }: { demo?: Store; tab?: Tab; onTabChange?: (t: Tab) => void } = {}) {
+  const real = useEvolutionData();
+  const realUserId = useUserId();
+  const store = demo ?? real;
+  const userId = demo ? null : realUserId;
+  const [ownTab, setOwnTab] = useState<Tab>("board");
+  const tab = tabProp ?? ownTab;
+  const setTab = (t: Tab) => { setOwnTab(t); onTabChange?.(t); };
   // Below lg only the chosen section shows; on desktop every section shows in the grid.
   const vis = (k: Tab) => (tab === k ? "" : "hidden lg:block");
   return (
-    <VisionCtx.Provider value={{ ...store, userId }}>
+    <VisionCtx.Provider value={{ ...store, userId, demo: !!demo }}>
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <div role="tablist" aria-label="Vision sections" className="flex gap-1 overflow-x-auto lg:hidden">
@@ -40,15 +49,15 @@ export function VisionTerminal() {
           <SaveStatus />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className={`lg:flex lg:flex-col ${vis("board")}`}><Board /></div>
-          <div className={`flex flex-col gap-4 ${vis("time")}`}>
+          <div id="vision-board" className={`lg:flex lg:flex-col ${vis("board")}`}><Board /></div>
+          <div id="vision-time" className={`flex flex-col gap-4 ${vis("time")}`}>
             <TimeEngine />
             <FocusAreas />
           </div>
-          <div className={`lg:col-span-2 ${vis("timeline")}`}><AnnualTimeline /></div>
-          <div className={vis("outcomes")}><Outcomes /></div>
-          <div className={vis("milestones")}><Milestones /></div>
-          <div className={`lg:col-span-2 ${vis("loop")}`}><DisciplineLoop /></div>
+          <div id="vision-timeline" className={`lg:col-span-2 ${vis("timeline")}`}><AnnualTimeline /></div>
+          <div id="vision-outcomes" className={vis("outcomes")}><Outcomes /></div>
+          <div id="vision-milestones" className={vis("milestones")}><Milestones /></div>
+          <div id="vision-loop" className={`lg:col-span-2 ${vis("loop")}`}><DisciplineLoop /></div>
         </div>
       </div>
     </VisionCtx.Provider>
