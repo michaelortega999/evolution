@@ -116,8 +116,8 @@ export function parseActions(md: string): { text: string; actions: EvoAction[] }
 export type Limits = { per_user_daily_requests: number; daily_token_limit: number; monthly_token_limit: number };
 /** Returns a user-facing reason when a request must be refused, else null. */
 export function limitReason(l: Limits, userToday: number, allTodayTokens: number, allMonthTokens: number): string | null {
-  if (userToday >= l.per_user_daily_requests) return `You've reached today's fair-use limit of ${l.per_user_daily_requests} messages. It resets tomorrow.`;
-  if (allTodayTokens >= l.daily_token_limit || allMonthTokens >= l.monthly_token_limit) return "Evo is paused for now because its usage limit has been reached. Please try again later.";
+  if (userToday >= l.per_user_daily_requests) return "You've had a full day of chats with Evo, so Evo is resting until tomorrow. Nothing is ever charged to you, and everything you've saved is still here.";
+  if (allTodayTokens >= l.daily_token_limit || allMonthTokens >= l.monthly_token_limit) return "Evo is taking a short break. Nothing is ever charged to you, and your information is safe. Please try again a little later.";
   return null;
 }
 

@@ -3464,6 +3464,7 @@ html[data-card-style]:not([data-card-style="glass"]):not([data-card-style="class
 .evo-composer { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: end; padding: 10px; border-top: 1px solid var(--card-line, rgba(56,189,248,.2)); }
 .evo-composer textarea { resize: none; background: rgba(0,0,0,.35); border: 1px solid var(--card-line, rgba(56,189,248,.3)); border-radius: 12px; padding: 10px 12px; min-height: 44px; max-height: 220px; outline: none; font-size: 16px; }
 .evo-composer textarea:focus-visible { border-color: var(--primary); }
+.evo-free-note { margin: 0; padding: 0 12px 10px; font-size: 12px; line-height: 1.5; color: var(--muted-foreground, #8aa3b8); text-align: center; }
 .evo-send { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); } .evo-send:disabled { opacity: .4; }
 .evo-select, .evo-field select, .evo-field input, .evo-mem input:not([type]), .evo-mem-add input { background: rgba(0,0,0,.35); border: 1px solid var(--card-line, rgba(56,189,248,.25)); border-radius: 8px; padding: 4px 8px; font-size: .82rem; }
 .evo-temp, .evo-toggle { display: flex; gap: 6px; align-items: center; font-size: .82rem; }
