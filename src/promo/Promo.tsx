@@ -4,7 +4,8 @@ import React from "react";
 import { CustomizationShowcase } from "./CustomizationShowcase";
 import { CUSTOMIZATION_DEFAULTS, customizationStyle } from "@/lib/use-theme";
 import "@/styles/card-geometry.css";
-const PROMO_HEADER_LOGO_URL = "/evolution-promo/assets/evolution-os-official-clean.png";
+// Same official artwork with its top glow extended and feathered so the blue streak fades into the circuit backdrop.
+const PROMO_HEADER_LOGO_URL = "/evolution-promo/assets/evolution-os-official-blend.png";
 import { promoSalesCopy, promoFooterGroups } from "./site-footer";
 import { claudePromoAssets as ASSETS } from "./content";
 // Original owner-supplied Extremis artwork; embedded unchanged for a durable preview asset.
@@ -734,15 +735,17 @@ const EvolutionPage = (() => {
                               }),
                               jsx("div", {
                                 className: "evolution-hero-logo",
-                                style: { marginTop: resolveAssets("26px"), lineHeight: 0 },
+                                style: { marginTop: resolveAssets("26px"), lineHeight: 0, width: "min(100%, 640px)" },
                                 children: jsx("img", {
                                   src: PROMO_HEADER_LOGO_URL,
                                   alt: "Evolution OS — Higher standards. Brighter days.",
                                   style: {
                                     display: "block",
-                                    width: "min(100%, 640px)",
+                                    width: "100%",
                                     height: "auto",
                                     objectFit: "contain",
+                                    // The blended file adds 44px of glow above the 725px-wide artwork; keep the wordmark where it was.
+                                    marginTop: "-6.07%",
                                   },
                                 }),
                               }),
