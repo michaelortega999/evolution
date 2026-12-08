@@ -69,10 +69,10 @@ export function SequenceFrame({ active, onNavigate, children }: Props) {
     };
   }, []);
   return <div className="evolution-sequence" ref={root}>
-    <nav className="sequence-nav" aria-label="Think, envision, execute">
+    <nav className="sequence-nav" aria-label="Think, envision, execute" aria-keyshortcuts="Alt+Shift+ArrowLeft Alt+Shift+ArrowRight" title="Swipe or Alt + Shift + ← / →">
       <button className="sequence-arrow" aria-label="Previous workspace" disabled={active === 0} onClick={() => navigate(active - 1)}>‹</button>
       <div className="sequence-nodes">{SEQUENCE_STEPS.map((s, i) => <button key={s.node} id={`sequence-tab-${i}`} aria-current={active === i ? "step" : undefined} aria-controls={`sequence-panel-${i}`} aria-label={`${String(i + 1).padStart(2, "0")} ${s.step}: ${s.workspace}`} onClick={() => navigate(i)}>
-        <NodeIcon index={i} />
+        <span className="sequence-halo" aria-hidden="true"><NodeIcon index={i} /></span>
         <span className="sequence-dot" aria-hidden="true" />
         <span className="sequence-node-name" aria-hidden="true">{s.node}</span>
         <span className="sequence-step" aria-hidden="true">{String(i + 1).padStart(2, "0")} — {s.step}</span>
@@ -80,7 +80,6 @@ export function SequenceFrame({ active, onNavigate, children }: Props) {
       </button>)}</div>
       <button className="sequence-arrow" aria-label="Next workspace" disabled={active === 2} onClick={() => navigate(active + 1)}>›</button>
     </nav>
-    <p className="sequence-hint">Swipe or Alt + Shift + ← / →</p>
     <div className="sr-only" role="status" aria-live="polite">{SEQUENCE[active]}</div>
     {SEQUENCE.map((name, i) => <section key={name} ref={el => { panels.current[i] = el; }} onScroll={e => { if (latest.current.active === i) scroll.current[i] = e.currentTarget.scrollTop; }} id={`sequence-panel-${i}`} aria-labelledby={`sequence-tab-${i}`} hidden={active !== i} inert={active !== i} className="sequence-panel" style={{ "--sequence-enter": `${direction * 28}px` } as React.CSSProperties}>
       {visited.current.has(i) ? children[i] : null}

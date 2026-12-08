@@ -1,28 +1,34 @@
 .evolution-sequence{min-width:0;color:var(--evo-text)}
-.sequence-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto;max-width:620px}
+/* Sequence 001: one simple card - three large line-art marks, ringed dots on a rail, halo on the active step. */
+.sequence-nav{--seq-glow:var(--evo-primary);display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 14px;max-width:720px;padding:10px 8px 12px;border:1px solid var(--card-line);border-radius:14px;background:radial-gradient(ellipse 60% 120% at 50% 0%,color-mix(in srgb,var(--seq-glow) 7%,transparent),transparent 70%),color-mix(in srgb,var(--evo-page) 82%,#0a1424)}
 .sequence-nodes{display:flex;position:relative;flex:1;isolation:isolate}
-.sequence-nodes:before{content:"";position:absolute;top:53px;left:16.66%;right:16.66%;height:1px;background:var(--card-line);z-index:-1}
-.sequence-nodes button{flex:1;min-width:0;min-height:58px;background:none;border:0;color:var(--evo-muted);padding:6px 2px 4px;display:flex;align-items:center;flex-direction:column;gap:4px;cursor:pointer}
-.sequence-dot{width:14px;height:14px;flex:none;border:1px solid var(--card-line);background:var(--evo-page);border-radius:50%;transition:background .16s,border-color .16s}
+.sequence-nodes:before{content:"";position:absolute;top:81px;left:16.66%;right:16.66%;height:2px;border-radius:2px;background:color-mix(in srgb,var(--seq-glow) 35%,var(--card-line));z-index:-1}
+.sequence-nodes button{flex:1;min-width:0;background:none;border:0;color:var(--evo-muted);padding:6px 2px 2px;display:flex;align-items:center;flex-direction:column;gap:0;cursor:pointer}
+.sequence-halo{position:relative;display:grid;place-items:center;width:84px;height:58px;margin-bottom:6px}
+.sequence-halo:before{content:"";position:absolute;inset:-10px -4px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--seq-glow) 42%,transparent),color-mix(in srgb,var(--seq-glow) 12%,transparent) 60%,transparent);opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;z-index:-1}
+.sequence-icon{width:76px;height:52px;color:color-mix(in srgb,var(--seq-glow) 45%,var(--evo-muted));opacity:.85;transition:color .2s,opacity .2s,filter .2s}
+.sequence-dot{position:relative;width:24px;height:24px;flex:none;border:2px solid color-mix(in srgb,var(--seq-glow) 55%,var(--card-line));background:var(--evo-page);border-radius:50%;transition:background .2s,border-color .2s,box-shadow .2s}
+.sequence-dot:after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid color-mix(in srgb,var(--seq-glow) 40%,transparent)}
+.sequence-node-name{font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-top:8px}
+.sequence-step{font-size:17px;font-weight:600;white-space:nowrap;margin-top:6px;color:color-mix(in srgb,var(--seq-glow) 55%,var(--evo-muted))}
+.sequence-nodes small{font-size:12px;white-space:nowrap;letter-spacing:.02em;margin-top:2px;opacity:.85}
+.sequence-nodes button:hover .sequence-icon{opacity:1;color:var(--seq-glow)}
 .sequence-nodes [aria-current=step]{color:var(--evo-text)}
-.sequence-nodes [aria-current=step] .sequence-dot{background:var(--evo-primary);border-color:var(--evo-primary);box-shadow:0 0 8px color-mix(in srgb,var(--evo-primary) 25%,transparent)}
-.sequence-icon{width:44px;height:30px;color:var(--evo-muted);opacity:.7;transition:color .16s,opacity .16s,filter .16s;margin-bottom:4px}
-.sequence-nodes button:hover .sequence-icon{opacity:1;color:var(--evo-primary)}
-.sequence-nodes [aria-current=step] .sequence-icon{color:var(--evo-primary);opacity:1;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--evo-primary) 55%,transparent))}
-.sequence-node-name{font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-top:2px}
-.sequence-step{font-size:13px;font-weight:600;white-space:nowrap;color:var(--evo-muted)}
-.sequence-nodes [aria-current=step] .sequence-step{color:var(--evo-primary)}
-.sequence-nodes small{font-size:11px;white-space:nowrap;letter-spacing:.025em;opacity:.8}
-@media(max-width:1023px){.sequence-nodes small{display:none}}
+.sequence-nodes [aria-current=step] .sequence-halo:before{opacity:1;transform:scale(1);animation:sequence-halo 3.2s ease-in-out infinite}
+.sequence-nodes [aria-current=step] .sequence-icon{color:var(--seq-glow);opacity:1;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--seq-glow) 70%,transparent)) drop-shadow(0 0 14px color-mix(in srgb,var(--seq-glow) 35%,transparent))}
+.sequence-nodes [aria-current=step] .sequence-dot{background:var(--seq-glow);border-color:color-mix(in srgb,var(--seq-glow) 70%,white);box-shadow:0 0 0 5px color-mix(in srgb,var(--seq-glow) 16%,transparent),0 0 16px color-mix(in srgb,var(--seq-glow) 70%,transparent),0 0 34px color-mix(in srgb,var(--seq-glow) 35%,transparent)}
+.sequence-nodes [aria-current=step] .sequence-dot:after{display:none}
+.sequence-nodes [aria-current=step] .sequence-step{color:var(--seq-glow);text-shadow:0 0 12px color-mix(in srgb,var(--seq-glow) 45%,transparent)}
+@keyframes sequence-halo{50%{opacity:.65;transform:scale(1.08)}}
+@media(max-width:1023px){.sequence-nodes small{display:none}.sequence-step{font-size:15px}.sequence-halo{width:70px;height:48px}.sequence-icon{width:64px;height:44px}.sequence-nodes:before{top:71px}}
 .sequence-arrow{width:36px;min-height:44px;border:0;background:none;color:var(--evo-primary);font-size:26px;cursor:pointer}
 .sequence-arrow:disabled{opacity:.22;cursor:default}
-.sequence-nav button:focus-visible{outline:2px solid var(--evo-primary);outline-offset:2px;border-radius:4px}
-.sequence-hint{text-align:center;font-size:10px;color:var(--evo-muted);margin:2px 0 12px;letter-spacing:.08em}
-.sequence-panel{height:calc(100dvh - 248px);min-height:420px;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;padding:3px 8px 20px 3px;animation:sequence-arrive .2s ease-out}
+.sequence-nav button:focus-visible{outline:2px solid var(--evo-primary);outline-offset:2px;border-radius:6px}
+.sequence-panel{height:calc(100dvh - 258px);min-height:420px;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;padding:3px 8px 20px 3px;animation:sequence-arrive .2s ease-out}
 .sequence-panel:not([hidden]){display:flex;flex-direction:column;gap:16px}
 .sequence-panel[hidden]{display:none!important}
 @keyframes sequence-arrive{from{opacity:.7;translate:var(--sequence-enter) 0}to{opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:reduce){.sequence-panel{animation:none}.sequence-dot{transition:none}}
+@media(prefers-reduced-motion:reduce){.sequence-panel{animation:none}.sequence-dot,.sequence-icon,.sequence-halo:before{transition:none}.sequence-nodes [aria-current=step] .sequence-halo:before{animation:none}}
 /* Retained pages keep their own content geometry. Evo fills the space left below
    its existing view tabs instead of requesting a second viewport of height. */
 .sequence-panel > *{flex-shrink:0}
