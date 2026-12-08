@@ -5,7 +5,7 @@ import { useEvolutionData } from "@/lib/evolution-data";
 import { formatMmSs, useFocusTimer } from "@/lib/use-focus-timer";
 
 type DesignedLayout = "core" | "executive" | "minimal" | "growth" | "grid" | "workflow";
-const nav = [["Home","/",Home],["Calendar","/calendar",CalendarDays],["Focus","/focus",Target],["Nutrition","/nutrition",Salad],["Fitness","/fitness",Dumbbell],["Wealth","/wealth",Wallet],["Investing","/investing",LineChart],["Business","/business",BriefcaseBusiness],["Journal","/journal",NotebookPen],["Notes","/notes",ListChecks],["Settings","/settings",BarChart3]] as const;
+const nav = [["Home","/",Home],["Calendar","/calendar",CalendarDays],["Focus","/focus",Target],["Nutrition","/nutrition",Salad],["Fitness","/fitness",Dumbbell],["Wealth","/wealth",Wallet],["Investing","/investing",LineChart],["Business","/business",BriefcaseBusiness],["Journal","/journal",NotebookPen],["Tasks","/notes",ListChecks],["Settings","/settings",BarChart3]] as const;
 
 function Chrome({ children, variant }: { children: React.ReactNode; variant: DesignedLayout }) {
   return <section className={`designed-home designed-home--${variant}`}><style>{styles}</style><header><div className="dh-logo">EVOLUTION <span>OS</span><small>DISCIPLINE · HEALTH · WEALTH · GROWTH</small></div><nav><Link to="/focus">Focus</Link><Link to="/fitness">Fitness</Link><Link to="/wealth">Wealth</Link><Link to="/business">Business</Link><Link to="/journal">Journal</Link></nav><time>OCT 11, 2026　|　01:38 AM</time></header><aside>{nav.map(([label,to,Icon])=><Link key={label} to={to} className={label==="Home"?"active":""}><Icon/>{label}</Link>)}<strong>DISCIPLINE<br/>CREATES<br/>FREEDOM.</strong></aside><main>{children}</main></section>;

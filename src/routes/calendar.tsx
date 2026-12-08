@@ -43,6 +43,7 @@ export const Route = createFileRoute("/calendar")({
       { name: "description", content: "Plan your calendar, goals, tasks, habits and notes." },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): { tab?: "notes" } => (search.tab === "notes" ? { tab: "notes" } : {}),
   component: PlanningPage,
 });
 const CATS = [
@@ -94,7 +95,8 @@ function timeLabel(e: PlanningEvent) {
 }
 function PlanningPage() {
   const { data, mutate } = useEvolutionData();
-  const [tab, setTab] = useState("Calendar"),
+  const search = Route.useSearch();
+  const [tab, setTab] = useState(search.tab === "notes" ? "Notes" : "Calendar"),
     [view, setView] = useState<"month" | "week" | "day" | "agenda">("month"),
     [cursor, setCursor] = useState(() => new Date()),
     [selected, setSelected] = useState(() => localDateKey(new Date())),

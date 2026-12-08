@@ -53,7 +53,7 @@ export function MindMapWorkspace() {
   };
   const end = (cancel=false) => { if(move && !cancel)patchNode(move.id,{x:Math.round(move.x),y:Math.round(move.y)});setMove(null);drag.current=null; };
   const position = (n:MindNode) => move?.id === n.id ? move : n;
-  const references = ([['goals','Goal','/goals'],['evoTasks','Task','/notes'],['notes','Note','/notes'],['projects','Project','/business'],['visionOutcomes','Vision','/vision']] as const).flatMap(([kind,label,url]) => data[kind].map(r => ({kind,id:r.id,label:`${label}: ${'title' in r ? r.title : 'text' in r ? r.text : 'name' in r ? r.name : r.id}`,url})));
+  const references = ([['goals','Goal','/goals'],['evoTasks','Task','/notes'],['notes','To-do','/notes'],['projects','Project','/business'],['visionOutcomes','Vision','/vision']] as const).flatMap(([kind,label,url]) => data[kind].map(r => ({kind,id:r.id,label:`${label}: ${'title' in r ? r.title : 'text' in r ? r.text : 'name' in r ? r.name : r.id}`,url})));
   const linked = node?.reference && references.find(r => r.kind === node.reference?.kind && r.id === node.reference.id);
   return <section className="mind-workspace" aria-label="Mind Map workspace">
     <div className="mind-toolbar">
