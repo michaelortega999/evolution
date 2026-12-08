@@ -542,11 +542,40 @@ export type Database = {
         }
         Relationships: []
       }
+      workspace_access: {
+        Row: {
+          granted_at: string
+          note: string | null
+          source: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          note?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          note?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      has_workspace_access: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_finance_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {

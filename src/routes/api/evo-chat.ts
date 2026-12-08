@@ -29,6 +29,10 @@ export const Route = createFileRoute("/api/evo-chat")({
         const { data: claims, error: authErr } = await sb.auth.getClaims(token);
         const userId = claims?.claims?.sub;
         if (authErr || !userId) return json(401, "Please sign in again.");
+        // Evo is part of the paid workspace: no credits per message, but an active purchase (or the owner) is required.
+        const { hasPaidAccess, NO_ACCESS_MESSAGE } = await import("@/lib/workspace-access");
+        const access = await sb.from("workspace_access").select("status").eq("user_id", userId).maybeSingle();
+        if (!hasPaidAccess(userId, access.data, !!access.error)) return json(403, NO_ACCESS_MESSAGE, "no_access");
         let body: z.infer<typeof Body>;
         try {
           // Cap the raw body before parsing so oversized requests are rejected cheaply.
