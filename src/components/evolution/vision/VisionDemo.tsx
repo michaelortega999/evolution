@@ -34,7 +34,7 @@ function useDemoStore(): Store {
 const STEP_ICON = { evo: MessageSquare, vision: Eye, goals: Target } as const;
 const STEP_INTRO: Record<DemoStep, string> = {
   evo: DEMO_EVO_GREETING,
-  vision: "This is Alex's Vision board. A new dream lands at the top. Ask me about any part of the page, or tap \"Turn my newest dream into a goal\".",
+  vision: "This is User 1's Vision board. A new dream lands at the top. Ask me about any part of the page, or tap \"Turn my newest dream into a goal\".",
   goals: "This is the Goals step. Each linked dream has a goal and a few small tasks. Tick a task off to try it. Nothing here is saved.",
 };
 const GOAL_STARTERS = ["How do goals and tasks connect?", "Is this my real data?", "How do I get my own?"] as const;

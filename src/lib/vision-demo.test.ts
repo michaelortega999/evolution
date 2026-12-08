@@ -5,7 +5,7 @@ const data = buildVisionDemoData(new Date(2026, 11, 7));
 
 describe("vision demo", () => {
   it("builds fictional data with future targets relative to today", () => {
-    expect(data.profile.name).toBe("Alex Rivera");
+    expect(data.profile.name).toBe("User 1");
     expect(data.visionBoard).toHaveLength(6);
     expect(data.visionBoard.every((v) => (v.targetDate ?? "") > "2026-12-07")).toBe(true);
     expect(data.visionBoard.some((v) => v.imagePath)).toBe(false);

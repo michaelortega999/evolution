@@ -4,7 +4,7 @@ import { defaultData, type EvoCategory, type EvoTask, type EvolutionData, type V
 import { goalFromVisionCard, linkGoal } from "./vision";
 import { localISO } from "./utils";
 
-export const DEMO_NAME = "Alex Rivera";
+export const DEMO_NAME = "User 1";
 
 const day = (now: Date, offset: number) => {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -12,7 +12,7 @@ const day = (now: Date, offset: number) => {
   return localISO(d);
 };
 
-/** Fictional board for "Alex Rivera"; dates are relative to today so the demo never looks stale. */
+/** Fictional board for "User 1"; dates are relative to today so the demo never looks stale. */
 export function buildVisionDemoData(now = new Date()): EvolutionData {
   const id = (p: string, i: number) => `demo-${p}-${i}`;
   const board: [string, VisionFocus, number, VisionBoardItem["size"], string][] = [
@@ -118,7 +118,7 @@ export const DEMO_STARTERS = [
 
 export const DEMO_GREETING =
   "Hi, I'm Evo. This is a demo, so my answers are pre-written and nothing you do here is saved. " +
-  "You're looking at Alex's sample Vision board. Pick a question below or type one, and I'll show you around.";
+  "You're looking at User 1's sample Vision board. Pick a question below or type one, and I'll show you around.";
 
 const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
 
@@ -143,12 +143,12 @@ export function demoReply(input: string, data: Pick<EvolutionData, "visionBoard"
   if (has(q, "connect", "linked", "link", "goals and tasks"))
     return { text: "A dream on your Vision board can link to a goal, and the goal's small tasks link back to the same card. So every task you finish traces back to something you care about." };
   if (has(q, "real", "my data", "save", "saved", "privacy", "private"))
-    return { text: "No, this is sample data for a made-up person named Alex. Nothing here is saved or sent anywhere, and refreshing the page resets it. In your own workspace, your board syncs privately to your account, and pictures stay in private storage." };
+    return { text: "No, this is sample data for a made-up sample account called User 1. Nothing here is saved or sent anywhere, and refreshing the page resets it. In your own workspace, your board syncs privately to your account, and pictures stay in private storage." };
   if (has(q, "get my own", "sign up", "signup", "price", "cost", "buy", "start my", "account", "subscribe"))
     return { text: "Use the \"Get Evolution OS\" button at the top of this page. Once you're signed in, Vision lives in the sidebar, next to your goals, tasks and calendar." };
   if (has(q, "milestone"))
     return {
-      text: `Milestones are the checkpoints between today and a dream. Alex has ${data.visionMilestones.length}, each with a date and a focus area. Tick one off when it's done, and it moves your annual timeline forward.`,
+      text: `Milestones are the checkpoints between today and a dream. User 1 has ${data.visionMilestones.length}, each with a date and a focus area. Tick one off when it's done, and it moves your annual timeline forward.`,
       action: { kind: "show", tab: "milestones" },
     };
   if (has(q, "first", "start", "begin", "beginner", "new here", "how do i use"))
@@ -163,7 +163,7 @@ export function demoReply(input: string, data: Pick<EvolutionData, "visionBoard"
     return { text: "The Time Engine counts down to your nearest targets, and Focus Areas show how many dreams sit in each part of your life.", action: { kind: "show", tab: "time" } };
   if (has(q, "what is", "this page", "vision", "board", "help") || /\b(hi|hello|hey)\b/.test(q))
     return {
-      text: `This is Vision, where your long-term direction lives. The board holds your big dreams (Alex has ${data.visionBoard.length}). Each card gets a focus area, a target date and a reason why. Milestones, the annual timeline and outcomes turn those dreams into steps.`,
+      text: `This is Vision, where your long-term direction lives. The board holds your big dreams (User 1 has ${data.visionBoard.length}). Each card gets a focus area, a target date and a reason why. Milestones, the annual timeline and outcomes turn those dreams into steps.`,
       action: { kind: "show", tab: "board" },
     };
   return { text: "In this demo I only know a few beginner questions. Try one of the buttons below, like \"What should I do first?\". In your own workspace, the full Evo can help with much more." };
