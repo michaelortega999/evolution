@@ -22,6 +22,7 @@ import { MonthSelector } from "@/components/evolution/MonthSelector";
 import { WeekViewCard } from "@/components/evolution/WeekViewCard";
 import { useEvolutionData } from "@/lib/evolution-data";
 import { useKeyboardShortcuts } from "@/lib/use-keyboard-shortcuts";
+import { FirstWeekChecklist } from "@/components/evolution/FirstWeekChecklist";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -74,6 +75,7 @@ function Index() {
           </div>}
 
           <main className="dashboard-main flex flex-col gap-6 min-w-0">
+            <FirstWeekChecklist />
             {layout.id === "ring" ? <HolographicRingDashboard /> : designed ? <DesignedHomeLayout variant={layout.id as "core" | "executive" | "minimal" | "growth" | "grid" | "workflow"} /> : <>
               <AppBrandBar />
               <div className="dashboard-greeting"><TopBar /></div>

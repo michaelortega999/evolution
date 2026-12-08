@@ -89,3 +89,16 @@ describe("board order and months", () => {
     expect(upsertMonth(r, 2027, 3, { objective: "y" })).toHaveLength(1);
   });
 });
+
+describe("vision card to goal", () => {
+  it("copies title and date, maps focus to a goal category, starts at 0%", async () => {
+    const { goalFromVisionCard, goalCategoryFor, linkGoal } = await import("./vision");
+    expect(goalFromVisionCard({ title: " Trip to Japan ", focusArea: "Travel", targetDate: "2027-06-01" }, "g1")).toEqual({
+      id: "g1", title: "Trip to Japan", category: "Hobby", target: 100, current: 0, unit: "%", deadline: "2027-06-01", completed: false,
+    });
+    expect(goalCategoryFor("Investing")).toBe("Trading");
+    expect(goalCategoryFor(undefined)).toBe("Hobby");
+    expect(linkGoal({ goalIds: ["a", "b"] }, "b").goalIds).toEqual(["b", "a"]);
+    expect(linkGoal({ goalIds: undefined } as { goalIds?: string[] }, "c").goalIds).toEqual(["c"]);
+  });
+});

@@ -1,6 +1,8 @@
 import { SequenceWorkspace } from "@/components/evolution/sequence/SequenceWorkspace";
 import { sequenceIndex } from "@/components/evolution/sequence/navigation";
 import { ProductLanding } from "@/components/evolution/ProductLanding";
+import { VisionDemo } from "@/components/evolution/vision/VisionDemo";
+import { SequenceLoader, useIntroHold } from "@/components/evolution/sequence/SequenceLoader";
 import { AuthPanel } from "./auth";
 import { useState as useWFState, useEffect as useWFEffect } from "react";
 import type { CSSProperties as WFCSSProperties } from "react";
@@ -1045,8 +1047,9 @@ function RootComponent() {
   const hash = useRouterState({ select: (s) => s.location.hash });
   const section = requestedSection === "access" && /^#?access-/.test(hash) ? "account" : requestedSection;
   const [authState, setAuthState] = useState<"loading" | "signed-in" | "signed-out" | "error">("loading");
-  const publicScreen = pathname === "/auth" || ["access", "account", "privacy", "terms", "cookies"].includes(section ?? "");
+  const publicScreen = pathname === "/auth" || ["access", "account", "privacy", "terms", "cookies", "demo"].includes(section ?? "");
   useTheme(authState === "signed-in" && !publicScreen);
+  const introHold = useIntroHold();
   useEffect(() => {
     let active = true;
     let generation = 0;
@@ -1080,9 +1083,17 @@ function RootComponent() {
     };
   }, []);
   useEffect(() => {
-    if (pathname !== "/auth" && section !== "access" && section !== "account" && section !== "privacy" && section !== "terms" && section !== "cookies" && authState === "signed-out") window.location.replace("/auth");
+    if (pathname !== "/auth" && section !== "access" && section !== "account" && section !== "privacy" && section !== "terms" && section !== "cookies" && section !== "demo" && authState === "signed-out") window.location.replace("/auth");
   }, [pathname, authState, section]);
   if (section === "access" && pathname !== "/auth") return <ProductLanding />;
+  // Public Vision demo: in-memory sample data and scripted Evo replies only (no account data, no AI, no saves).
+  if (section === "demo" && pathname !== "/auth")
+    return (
+      <>
+        <VisionDemo />
+        <Toaster theme="dark" position="top-right" />
+      </>
+    );
   if (section === "account" && pathname !== "/auth")
     return (
       <>
@@ -1099,36 +1110,31 @@ function RootComponent() {
         <Toaster theme="dark" position="top-right" />
       </>
     );
-  if (authState !== "signed-in")
+  if (authState !== "signed-in" || introHold)
     return (
-      <main className="min-h-screen flex items-center justify-center bg-background p-6">
-        <div className="hud-card p-8 text-center max-w-md" role={authState === "error" ? "alert" : "status"}>
-          <h1 className="hud-label text-primary text-lg">EVOLUTION OS</h1>
-          <p className="mt-4 text-sm text-muted-foreground">
-            {authState === "error"
-              ? "We could not verify your session. Check your connection and try again."
-              : "Checking your session…"}
-          </p>
-          {authState === "error" && (
-            <div className="mt-4 flex justify-center gap-5">
-              <button onClick={() => window.location.reload()}>Retry</button>
-              <button
-                onClick={async () => {
-                  try {
-                    const { error } = await supabase.auth.signOut({ scope: "local" });
-                    if (error) throw error;
-                    window.location.assign("/auth");
-                  } catch {
-                    window.alert("Sign-out could not finish. Please retry when your connection is restored.");
-                  }
-                }}
-              >
-                Sign in again
-              </button>
-            </div>
-          )}
-        </div>
-      </main>
+      <SequenceLoader
+        alert={authState === "error"}
+        status={authState === "error" ? "We could not verify your session. Check your connection and try again." : authState === "signed-in" ? "Opening your workspace…" : "Checking your session…"}
+      >
+        {authState === "error" && (
+          <div className="sequence-loader-actions">
+            <button onClick={() => window.location.reload()}>Retry</button>
+            <button
+              onClick={async () => {
+                try {
+                  const { error } = await supabase.auth.signOut({ scope: "local" });
+                  if (error) throw error;
+                  window.location.assign("/auth");
+                } catch {
+                  window.alert("Sign-out could not finish. Please retry when your connection is restored.");
+                }
+              }}
+            >
+              Sign in again
+            </button>
+          </div>
+        )}
+      </SequenceLoader>
     );
   if (pathname.startsWith("/evolution-mobile/"))
     return <div role="alert">Mobile asset unavailable. Open the Dashboard from the main app.</div>;
@@ -1184,7 +1190,12 @@ function EvoPlannerSection({ view, isPhone, embedded = false, visible = true }: 
     }
   }, []);
   const tabs = (
-    <nav className="evo-unified-tabs" aria-label="Evo Planner views">
+    <nav className={"evo-unified-tabs" + (isPhone ? " evo-unified-tabs--phone" : "")} aria-label="Evo Planner views">
+      {isPhone && (
+        <a href="/" className="evo-unified-tabs__home" aria-label="Back to home">
+          <Home size={16} />
+        </a>
+      )}
       <a href="/?section=evo" aria-current={view === "chat" ? "page" : undefined}>
         <MessageSquare size={14} /> Evo
       </a>

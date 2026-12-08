@@ -88,7 +88,7 @@ export function SequenceFrame({ active, onNavigate, children }: Props) {
 }
 
 /** Line-art holographic marks from the Sequence 001 design: Evo core, Vision peaks, Goals checklist. */
-function NodeIcon({ index }: { index: number }) {
+export function NodeIcon({ index }: { index: number }) {
   return <svg className="sequence-icon" viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
     {index === 0 ? <><circle cx="24" cy="16" r="14" strokeDasharray="2.2 2.2" /><circle cx="24" cy="16" r="10" /><ellipse cx="24" cy="16" rx="7" ry="5.2" transform="rotate(-28 24 16)" /><circle cx="24" cy="16" r="2.6" fill="currentColor" stroke="none" /></>
       : index === 1 ? <><path d="M5 29 17 9l8 13 6-9 12 16Z" /><path d="M17 9l3 20M31 13l-2 16" /></>

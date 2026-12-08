@@ -190,6 +190,9 @@ const EvolutionPage = (() => {
       prompt: "Where is all of this heading?",
       image: "public/showcase/vision-demo.png",
       imageAlt: "Evolution OS Vision terminal with fictional sample vision board goals, a time engine, upcoming milestones and focus-area counts",
+      // "See the dashboard" opens the Vision step of the demo; the separate button starts the full walkthrough.
+      dashboard: { href: "/?section=demo&step=vision", label: "See the dashboard" },
+      demo: { href: "/?section=demo", label: "Try the full demo" },
     },
     {
       name: "Wealth",
@@ -411,9 +414,20 @@ const EvolutionPage = (() => {
           color: i === active ? P : FG,
           border: i === MODULES.length - 1 ? "transparent" : BD,
           chevron: i === active ? "rotate(90deg)" : "none",
-          onClick: () => this.setState({ active: i }),
+          // Phones: rows after the open one move down one slot so the panel sits right under it.
+          ord: i <= active ? i : i + 1,
+          onClick: (e) => {
+            const row = e.currentTarget;
+            const before = row.getBoundingClientRect().top;
+            this.setState({ active: i }, () => {
+              // Keep the tapped row where the finger was when an earlier panel collapses above it.
+              if (!window.matchMedia("(max-width: 767px)").matches) return;
+              const shift = row.getBoundingClientRect().top - before;
+              if (Math.abs(shift) > 1) window.scrollBy(0, shift);
+            });
+          },
         })),
-        active: { ...m, tabId: "mod-tab-" + active, num: "0" + (active + 1), bigIcon: icon(m.icon, 30, 1) },
+        active: { ...m, tabId: "mod-tab-" + active, ord: active + 1, num: "0" + (active + 1), bigIcon: icon(m.icon, 30, 1) },
         ...Object.fromEntries(
           SHOTS.map((s, i) => [
             "desktopOpen" + i,
@@ -1264,6 +1278,7 @@ const EvolutionPage = (() => {
                             jsx("div", {
                               role: "tablist",
                               "aria-label": "Modules",
+                              className: "promo-mod-list",
                               style: {
                                 flex: resolveAssets("1 1 300px"),
                                 display: resolveAssets("flex"),
@@ -1283,6 +1298,7 @@ const EvolutionPage = (() => {
                                       onKeyDown: m2.onKey,
                                       onClick: m2.onClick,
                                       style: {
+                                        "--ord": m2.ord,
                                         display: resolveAssets("grid"),
                                         gridTemplateColumns: resolveAssets("24px 22px minmax(0,1fr) 18px"),
                                         alignItems: resolveAssets("center"),
@@ -1343,7 +1359,9 @@ const EvolutionPage = (() => {
                               role: "tabpanel",
                               id: "mod-panel",
                               "aria-labelledby": active.tabId,
+                              className: "promo-mod-panel",
                               style: {
+                                "--ord": active.ord,
                                 flex: resolveAssets("999 1 460px"),
                                 minWidth: resolveAssets("0"),
                                 borderLeft: resolveAssets("1px solid oklch(0.35 0.019 230 / 0.52)"),
@@ -1495,7 +1513,12 @@ const EvolutionPage = (() => {
                                       children: active.prompt,
                                     }),
                                     jsxs("a", {
-                                      href: resolveAssets("#system"),
+                                      // Matching demo when one exists, otherwise the signup page.
+                                      href: active.dashboard ? active.dashboard.href : "/?section=account",
+                                      target: "_top",
+                                      "aria-label": active.dashboard
+                                        ? "See the " + active.name + " dashboard (demo with sample data)"
+                                        : "Create an account to see the " + active.name + " dashboard",
                                       style: {
                                         display: resolveAssets("inline-flex"),
                                         alignItems: resolveAssets("center"),
@@ -1507,7 +1530,7 @@ const EvolutionPage = (() => {
                                       },
                                       className: "ported-hover-22",
                                       children: [
-                                        "See the dashboard ",
+                                        active.dashboard ? "See the dashboard " : "Get the " + active.name + " dashboard ",
                                         jsxs("svg", {
                                           width: "16",
                                           height: "16",
@@ -1526,6 +1549,19 @@ const EvolutionPage = (() => {
                                     }),
                                   ],
                                 }),
+                                active.demo
+                                  ? jsxs("a", {
+                                      href: active.demo.href,
+                                      target: "_top",
+                                      className: "promo-demo-btn",
+                                      "aria-label": active.demo.label + " (demo with sample data, nothing is saved)",
+                                      children: [
+                                        jsx("span", { className: "promo-demo-tag", children: "Demo" }),
+                                        jsx("span", { children: active.demo.label }),
+                                        jsx("span", { className: "promo-demo-note", children: "Evo \u2192 Vision \u2192 Goals \u00b7 sample data" }),
+                                      ],
+                                    })
+                                  : null,
                               ],
                             }),
                           ],

@@ -6,7 +6,7 @@ export const MODULE_ROUTES = [
   { key: "2", to: "/nutrition" as const, label: "Nutrition" },
   { key: "3", to: "/fitness" as const, label: "Fitness" },
   { key: "4", to: "/journal" as const, label: "Journal" },
-  { key: "5", to: "/notes" as const, label: "Notes" },
+  { key: "5", to: "/notes" as const, label: "Tasks" },
   { key: "6", to: "/investing" as const, label: "Investing" },
   { key: "7", to: "/business" as const, label: "Business" },
   { key: "8", to: "/hobby" as const, label: "Hobby" },

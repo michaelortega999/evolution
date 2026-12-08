@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   CheckSquare,
@@ -40,8 +40,8 @@ import { DEFAULT_HABITS } from "@/lib/habits";
 export const Route = createFileRoute("/notes")({
   head: () => ({
     meta: [
-      { title: "Tasks — Evolution" },
-      { property: "og:title", content: "Tasks — Evolution" },
+      { title: "Goals & Tasks — Evolution" },
+      { property: "og:title", content: "Goals & Tasks — Evolution" },
       { property: "og:description", content: "Goals, tasks, and daily habits." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -305,6 +305,10 @@ function TasksPage() {
       subtitle="Plan your day, Execute your tasks. Build your future."
       icon={CheckSquare}
     >
+      <p className="text-xs text-muted-foreground">
+        Looking for your notes? They live in{" "}
+        <Link to="/calendar" search={{ tab: "notes" }} className="text-primary hover:underline">Planning → Notes</Link>.
+      </p>
       {/* GOALS */}
       <Panel title={`GOALS · ${dateLabel}`}>
         <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">

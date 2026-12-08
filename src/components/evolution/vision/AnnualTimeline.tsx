@@ -77,7 +77,7 @@ function MonthChip({ year, month, record, current, onOpen }: { year: number; mon
 }
 
 function MonthEditor({ year, month, record }: { year: number; month: number; record: VisionMonth | null }) {
-  const { data, mutate, userId } = useVision();
+  const { data, mutate, userId, demo } = useVision();
   const img = useSignedImage(record?.imagePath, userId);
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -90,6 +90,7 @@ function MonthEditor({ year, month, record }: { year: number; month: number; rec
     if (!f) return;
     const problem = checkVisionImage(f);
     if (problem) return toast.error(problem);
+    if (demo) return toast.info("Pictures are turned off in the demo.");
     if (!userId) return toast.error("Sign in to add pictures.");
     setBusy(true);
     try {
