@@ -328,7 +328,7 @@ export function EvoChat({ visible: isVisible = true }: { visible?: boolean }) {
         </div>
 
         <form className="evo-composer" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
-          <textarea ref={taRef} aria-label="Message Evo" rows={1} placeholder="Message Evo…  (Enter to send, Shift+Enter for a new line)" value={input} maxLength={8000}
+          <textarea ref={taRef} aria-label="Message Evo" rows={1} placeholder="Message Evo…" value={input} maxLength={8000}
             onChange={(e) => { setInput(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(220, e.target.scrollHeight) + "px"; }}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(input); } if (e.key === "Escape" && status !== "idle") abortRef.current?.abort(); }} />
           {status !== "idle"
