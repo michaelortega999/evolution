@@ -55,6 +55,7 @@ export function MindMapWorkspace() {
   const begin = (e:PointerEvent, n?:MindNode) => {
     if (readonly || (e.button !== 0 && e.button !== 1)) return;
     e.preventDefault();e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);
+    if(!n)canvasRef.current?.focus({preventScroll:true});
     if(n){
       drag.current={kind:"node",id:n.id,startX:e.clientX,startY:e.clientY,x:n.x,y:n.y};
       setSelected(n.id);
@@ -72,7 +73,7 @@ export function MindMapWorkspace() {
     const d=drag.current;if(!d)return;
     const dx=e.clientX-d.startX,dy=e.clientY-d.startY;
     if(d.kind==="node")setMove({id:d.id,x:d.x+dx/view.zoom,y:d.y+dy/view.zoom});
-    else if(d.kind==="pan")setView({...view,x:d.x+dx,y:d.y+dy});
+    else if(d.kind==="pan")setView(v=>({...v,x:d.x+dx,y:d.y+dy}));
     else {d.point=canvasPoint(e.clientX,e.clientY);setCreating(d.point);}
   };
   const end = (cancel=false) => {
@@ -103,7 +104,7 @@ export function MindMapWorkspace() {
           <div ref={canvasRef} className="mind-canvas" aria-label="Planning canvas. Click or drag to add an idea. Hold Space and drag to pan." tabIndex={0} onKeyDown={e=>{if(e.target===e.currentTarget&&e.code==="Space"){e.preventDefault();panMode.current=true;}}} onKeyUp={e=>{if(e.target===e.currentTarget&&e.code==="Space"){e.preventDefault();panMode.current=false;}}} onBlur={()=>{panMode.current=false;}} onPointerDown={e=>begin(e)} onPointerMove={moving} onPointerUp={()=>end()} onPointerCancel={()=>end(true)}>
             <div className="mind-plane" style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.zoom})`}}>
               <svg className="mind-lines" aria-hidden="true">{[...edges.map(e=>({id:e.id,from:e.from,to:e.to})),...nodes.filter(n=>n.parentId).map(n=>({id:`parent-${n.id}`,from:n.parentId!,to:n.id}))].map(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to);if(!a||!b)return null;const p=position(a),q=position(b);return <line key={e.id} x1={p.x+100} y1={p.y+55} x2={q.x+100} y2={q.y+55}/>;})}</svg>
-              {creating&&<div className="mind-node mind-node-preview card-surface card-style-${effectiveCardStyle(data.settings)}" style={{left:creating.x,top:creating.y,"--card-line":"var(--evo-primary)","--card-accent":"var(--evo-primary)"} as CSSProperties} aria-hidden="true"><strong>New idea</strong></div>}
+              {creating&&<div className={`mind-node mind-node-preview card-surface card-style-${effectiveCardStyle(data.settings)}`} style={{left:creating.x,top:creating.y,"--card-line":"var(--evo-primary)","--card-accent":"var(--evo-primary)"} as CSSProperties} aria-hidden="true"><strong>New idea</strong></div>}
               {nodes.map(n=><button key={n.id} className={`mind-node card-surface card-style-${effectiveCardStyle(data.settings)}`} aria-pressed={node?.id===n.id} style={{left:position(n).x,top:position(n).y,"--card-line":mindNodeColor(n.color),"--card-accent":mindNodeColor(n.color),color:mindNodeColor(n.color)} as CSSProperties} onPointerDown={e=>begin(e,n)} onClick={()=>setSelected(n.id)} onKeyDown={e=>{const delta:Record<string,[number,number]>={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]};if(delta[e.key]){e.preventDefault();patchNode(n.id,{x:n.x+delta[e.key][0],y:n.y+delta[e.key][1]});}}}><strong>{n.title || "Untitled idea"}</strong>{n.body && <small>{n.body}</small>}{n.reference && <small>Linked record</small>}</button>)}
             </div>
             {!nodes.length && <p className="mind-empty">Add your first idea, then connect what belongs together.</p>}
