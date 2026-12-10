@@ -2,3 +2,5 @@
 @media(max-width:1000px){.mind-layout{grid-template-columns:minmax(0,1fr)}.mind-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.mind-canvas,.mind-canvas-controls{display:none}.mind-mobile-list{display:grid;gap:12px}.mind-editor{display:flex}.mind-toolbar>*{max-width:100%}.mind-toolbar label{width:100%}}
 /* Keep geometry's generic relative positioning from displacing canvas coordinates. */
 .mind-canvas .mind-node{position:absolute;height:110px;min-height:110px;padding:20px;box-sizing:border-box}
+
+.mind-layout.mind-layout-editor-hidden{grid-template-columns:minmax(0,1fr)}.mind-canvas:focus-visible{outline:2px solid var(--evo-primary);outline-offset:3px}.mind-canvas{cursor:crosshair}.mind-node-preview{opacity:.45!important;border-style:dashed!important;pointer-events:none!important}
