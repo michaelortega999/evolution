@@ -1076,7 +1076,7 @@ function RootComponent() {
     window.addEventListener("evolution:owner-changed", recheck);
     window.addEventListener("focus", recheck);
     document.addEventListener("visibilitychange", onVisible);
-    const timer = setInterval(recheck, 5 * 60_000);
+    const timer = setInterval(recheck, 30_000);
     return () => {
       active = false;
       window.removeEventListener("evolution:owner-changed", recheck);

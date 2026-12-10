@@ -5,7 +5,7 @@ import { isOwnImagePath } from "./vision";
 
 export const VISION_BUCKET = "vision-images";
 /** Signed picture links expire quickly so a copied link stops working soon after sign-out. */
-export const VISION_LINK_SECONDS = 300;
+export const VISION_LINK_SECONDS = 60;
 export const VISION_MAX_BYTES = 5 * 1024 * 1024;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
 
