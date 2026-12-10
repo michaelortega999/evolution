@@ -575,7 +575,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      has_workspace_access: { Args: Record<PropertyKey, never>; Returns: boolean }
+      has_workspace_access: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_finance_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
