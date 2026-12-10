@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useEvolutionData, useCloudStatus, uid, type EvolutionData } from "@/lib/evolution-data";
 import { canConnect, canParent, mindNodeColor, type MindNode, type MindReference } from "@/lib/mind-map";
 import { effectiveCardStyle } from "@/lib/utils";
@@ -21,10 +21,24 @@ export function MindMapWorkspace() {
   const [creating, setCreating] = useState<{x:number;y:number} | null>(null);
   const [editorOpen, setEditorOpen] = useState(true);
   const canvasRef = useRef<HTMLDivElement>(null);
+  const nodeElements = useRef(new Map<string, HTMLButtonElement>());
+  const [nodeSizes, setNodeSizes] = useState<Record<string, { width: number; height: number }>>({});
   const panMode = useRef(false);
   const drag = useRef<CanvasGesture | null>(null);
   const map = data.mindMaps.find(m => m.id === active && !!m.deleted === trash) ?? data.mindMaps.find(m => !!m.deleted === trash);
   const nodes = data.mindNodes.filter(n => n.mapId === map?.id && !n.deleted);
+  useLayoutEffect(() => {
+    const next: Record<string, { width: number; height: number }> = {};
+    for (const n of nodes) {
+      const element = nodeElements.current.get(n.id);
+      if (element) next[n.id] = { width: element.offsetWidth, height: element.offsetHeight };
+    }
+    setNodeSizes(current => {
+      const keys = Object.keys(next);
+      if (keys.length === Object.keys(current).length && keys.every(id => current[id]?.width === next[id].width && current[id]?.height === next[id].height)) return current;
+      return next;
+    });
+  }, [nodes]);
   const node = nodes.find(n => n.id === selected);
   const edges = data.mindEdges.filter(e => e.mapId === map?.id && !e.deleted && nodes.some(n => n.id === e.from) && nodes.some(n => n.id === e.to));
   const readonly = cloud === "loading" || trash;
@@ -84,6 +98,10 @@ export function MindMapWorkspace() {
     setMove(null);setCreating(null);drag.current=null;
   };
   const position = (n:MindNode) => move?.id === n.id ? move : n;
+  const center = (n:MindNode) => {
+    const p = position(n), size = nodeSizes[n.id] ?? { width: 200, height: 110 };
+    return { x: p.x + size.width / 2, y: p.y + size.height / 2 };
+  };
   const references = ([['goals','Goal','/goals'],['evoTasks','Task','/notes'],['notes','To-do','/notes'],['projects','Project','/business'],['visionOutcomes','Vision','/vision']] as const).flatMap(([kind,label,url]) => data[kind].map(r => ({kind,id:r.id,label:`${label}: ${'title' in r ? r.title : 'text' in r ? r.text : 'name' in r ? r.name : r.id}`,url})));
   const linked = node?.reference && references.find(r => r.kind === node.reference?.kind && r.id === node.reference.id);
   return <section className="mind-workspace" aria-label="Mind Map workspace">
@@ -103,9 +121,9 @@ export function MindMapWorkspace() {
           <div className="mind-toolbar mind-canvas-controls"><button onClick={()=>setView(v=>({...v,zoom:Math.max(.25,v.zoom-.1)}))} aria-label="Zoom out">−</button><output>{Math.round(view.zoom*100)}%</output><button onClick={()=>setView(v=>({...v,zoom:Math.min(2,v.zoom+.1)}))} aria-label="Zoom in">+</button><button onClick={()=>setView({x:30,y:30,zoom:1})}>Reset view</button><span>Click or drag the grid to add an idea. Hold Space and drag to pan.</span></div>
           <div ref={canvasRef} className="mind-canvas" aria-label="Planning canvas. Click or drag to add an idea. Hold Space and drag to pan." tabIndex={0} onKeyDown={e=>{if(e.target===e.currentTarget&&e.code==="Space"){e.preventDefault();panMode.current=true;}}} onKeyUp={e=>{if(e.target===e.currentTarget&&e.code==="Space"){e.preventDefault();panMode.current=false;}}} onBlur={()=>{panMode.current=false;}} onPointerDown={e=>begin(e)} onPointerMove={moving} onPointerUp={()=>end()} onPointerCancel={()=>end(true)}>
             <div className="mind-plane" style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.zoom})`}}>
-              <svg className="mind-lines" aria-hidden="true">{[...edges.map(e=>({id:e.id,from:e.from,to:e.to})),...nodes.filter(n=>n.parentId).map(n=>({id:`parent-${n.id}`,from:n.parentId!,to:n.id}))].map(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to);if(!a||!b)return null;const p=position(a),q=position(b);return <line key={e.id} x1={p.x+100} y1={p.y+55} x2={q.x+100} y2={q.y+55}/>;})}</svg>
+              <svg className="mind-lines" aria-hidden="true">{[...edges.map(e=>({id:e.id,from:e.from,to:e.to})),...nodes.filter(n=>n.parentId).map(n=>({id:`parent-${n.id}`,from:n.parentId!,to:n.id}))].map(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to);if(!a||!b)return null;const p=center(a),q=center(b);return <line key={e.id} x1={p.x} y1={p.y} x2={q.x} y2={q.y}/>;})}</svg>
               {creating&&<div className={`mind-node mind-node-preview card-surface card-style-${effectiveCardStyle(data.settings)}`} style={{left:creating.x,top:creating.y,"--card-line":"var(--evo-primary)","--card-accent":"var(--evo-primary)"} as CSSProperties} aria-hidden="true"><strong>New idea</strong></div>}
-              {nodes.map(n=><button key={n.id} className={`mind-node card-surface card-style-${effectiveCardStyle(data.settings)}`} aria-pressed={node?.id===n.id} style={{left:position(n).x,top:position(n).y,"--card-line":mindNodeColor(n.color),"--card-accent":mindNodeColor(n.color),color:mindNodeColor(n.color)} as CSSProperties} onPointerDown={e=>begin(e,n)} onClick={()=>setSelected(n.id)} onKeyDown={e=>{const delta:Record<string,[number,number]>={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]};if(delta[e.key]){e.preventDefault();patchNode(n.id,{x:n.x+delta[e.key][0],y:n.y+delta[e.key][1]});}}}><strong>{n.title || "Untitled idea"}</strong>{n.body && <small>{n.body}</small>}{n.reference && <small>Linked record</small>}</button>)}
+              {nodes.map(n=><button key={n.id} ref={element=>{if(element)nodeElements.current.set(n.id,element);else nodeElements.current.delete(n.id);}} className={`mind-node card-surface card-style-${effectiveCardStyle(data.settings)}`} aria-pressed={node?.id===n.id} style={{left:position(n).x,top:position(n).y,"--card-line":mindNodeColor(n.color),"--card-accent":mindNodeColor(n.color),color:mindNodeColor(n.color)} as CSSProperties} onPointerDown={e=>begin(e,n)} onClick={()=>setSelected(n.id)} onKeyDown={e=>{const delta:Record<string,[number,number]>={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]};if(delta[e.key]){e.preventDefault();patchNode(n.id,{x:n.x+delta[e.key][0],y:n.y+delta[e.key][1]});}}}><strong>{n.title || "Untitled idea"}</strong>{n.body && <small>{n.body}</small>}{n.reference && <small>Linked record</small>}</button>)}
             </div>
             {!nodes.length && <p className="mind-empty">Add your first idea, then connect what belongs together.</p>}
           </div>
