@@ -1,6 +1,6 @@
 export type MindMap = { id: string; title: string; deleted?: boolean };
 export type MindReference = { kind: "goals" | "evoTasks" | "notes" | "projects" | "visionOutcomes"; id: string };
-export type MindNode = { id: string; mapId: string; title: string; body: string; x: number; y: number; parentId?: string; color: "primary" | "secondary" | "muted"; reference?: MindReference; deleted?: boolean };
+export type MindNode = { id: string; mapId: string; title: string; body: string; x: number; y: number; parentId?: string; color: "primary" | "secondary" | "muted"; reference?: MindReference; eventId?: string; goalId?: string; deleted?: boolean };
 export type MindEdge = { id: string; mapId: string; from: string; to: string; deleted?: boolean };
 export function canParent(nodes: MindNode[], child: string, parent: string): boolean {
   const c = nodes.find(n => n.id === child && !n.deleted);

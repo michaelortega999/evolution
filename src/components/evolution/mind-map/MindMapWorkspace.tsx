@@ -1,3 +1,4 @@
+import { EvoNodeActions } from "./EvoNodeActions";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useEvolutionData, useCloudStatus, uid, type EvolutionData } from "@/lib/evolution-data";
 import { canConnect, canParent, mindNodeColor, type MindNode, type MindReference } from "@/lib/mind-map";
@@ -123,7 +124,7 @@ export function MindMapWorkspace() {
             <div className="mind-plane" style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.zoom})`}}>
               <svg className="mind-lines" aria-hidden="true">{[...edges.map(e=>({id:e.id,from:e.from,to:e.to})),...nodes.filter(n=>n.parentId).map(n=>({id:`parent-${n.id}`,from:n.parentId!,to:n.id}))].map(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to);if(!a||!b)return null;const p=center(a),q=center(b);return <line key={e.id} x1={p.x} y1={p.y} x2={q.x} y2={q.y}/>;})}</svg>
               {creating&&<div className={`mind-node mind-node-preview card-surface card-style-${effectiveCardStyle(data.settings)}`} style={{left:creating.x,top:creating.y,"--card-line":"var(--evo-primary)","--card-accent":"var(--evo-primary)"} as CSSProperties} aria-hidden="true"><strong>New idea</strong></div>}
-              {nodes.map(n=><button key={n.id} ref={element=>{if(element)nodeElements.current.set(n.id,element);else nodeElements.current.delete(n.id);}} className={`mind-node card-surface card-style-${effectiveCardStyle(data.settings)}`} aria-pressed={node?.id===n.id} style={{left:position(n).x,top:position(n).y,"--card-line":mindNodeColor(n.color),"--card-accent":mindNodeColor(n.color),color:mindNodeColor(n.color)} as CSSProperties} onPointerDown={e=>begin(e,n)} onClick={()=>setSelected(n.id)} onKeyDown={e=>{const delta:Record<string,[number,number]>={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]};if(delta[e.key]){e.preventDefault();patchNode(n.id,{x:n.x+delta[e.key][0],y:n.y+delta[e.key][1]});}}}><strong>{n.title || "Untitled idea"}</strong>{n.body && <small>{n.body}</small>}{n.reference && <small>Linked record</small>}</button>)}
+              {nodes.map(n=><button key={n.id} ref={element=>{if(element)nodeElements.current.set(n.id,element);else nodeElements.current.delete(n.id);}} className={`mind-node card-surface card-style-${effectiveCardStyle(data.settings)}`} aria-pressed={node?.id===n.id} style={{left:position(n).x,top:position(n).y,"--card-line":mindNodeColor(n.color),"--card-accent":mindNodeColor(n.color),color:mindNodeColor(n.color)} as CSSProperties} onPointerDown={e=>begin(e,n)} onClick={()=>setSelected(n.id)} onKeyDown={e=>{const delta:Record<string,[number,number]>={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]};if(delta[e.key]){e.preventDefault();patchNode(n.id,{x:n.x+delta[e.key][0],y:n.y+delta[e.key][1]});}}}><strong>{n.title || "Untitled idea"}</strong>{n.body && <small>{n.body}</small>}{(n.reference || n.eventId || n.goalId) && <small>Linked record</small>}</button>)}
             </div>
             {!nodes.length && <p className="mind-empty">Add your first idea, then connect what belongs together.</p>}
           </div>
@@ -133,6 +134,7 @@ export function MindMapWorkspace() {
           {node ? <>
             <label>Node title<input maxLength={120} value={node.title} onChange={e=>patchNode(node.id,{title:e.target.value})}/></label>
             <label>Details<textarea maxLength={2000} rows={4} value={node.body} onChange={e=>patchNode(node.id,{body:e.target.value})}/></label>
+            {!readonly && <EvoNodeActions key={node.id} node={node} />}
             <label>Color<select value={node.color} onChange={e=>patchNode(node.id,{color:e.target.value as MindNode["color"]})}><option value="primary">Theme primary</option><option value="secondary">Theme secondary</option><option value="muted">Theme muted</option></select></label>
             <label>Parent<select value={nodes.some(n=>n.id===node.parentId)?node.parentId:""} onChange={e=>{if(!e.target.value||canParent(nodes,node.id,e.target.value))patchNode(node.id,{parentId:e.target.value||undefined});}}><option value="">No parent</option>{nodes.filter(n=>canParent(nodes,node.id,n.id)).map(n=><option key={n.id} value={n.id}>{n.title}</option>)}</select></label>
             <button onClick={()=>addNode(node)}>Add child</button>
