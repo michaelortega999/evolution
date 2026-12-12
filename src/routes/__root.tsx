@@ -1117,10 +1117,11 @@ function RootComponent() {
       subscription.unsubscribe();
     };
   }, []);
+  const guestHome = pathname === "/" && !section && authState === "signed-out";
   useEffect(() => {
-    if (pathname !== "/auth" && section !== "access" && section !== "account" && section !== "privacy" && section !== "terms" && section !== "cookies" && section !== "demo" && authState === "signed-out") window.location.replace("/auth");
-  }, [pathname, authState, section]);
-  if (section === "access" && pathname !== "/auth") return <ProductLanding />;
+    if (!publicScreen && !guestHome && authState === "signed-out") window.location.replace("/auth");
+  }, [publicScreen, guestHome, authState]);
+  if (guestHome || (section === "access" && pathname !== "/auth")) return <ProductLanding />;
   // Public Vision demo: in-memory sample data and scripted Evo replies only (no account data, no AI, no saves).
   if (section === "demo" && pathname !== "/auth")
     return (
